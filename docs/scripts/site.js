@@ -85,8 +85,8 @@
 
   /* ---------------------------------------------------------------- videos
      A clip loads its file when it comes near the viewport, plays while it is in view and stops when it leaves.
-     A click, Enter or Space holds it; the next one releases it. A tile of the title page starts at data-start,
-     the moment its poster shows. */
+     A click, Enter or Space holds it (is-held shows a play mark); the next one releases it. A tile of the title
+     page starts at data-start, the moment its poster shows. */
   const vids = $$('video[data-src]');
   const holder = v => v.closest('[data-video]') || v.parentElement;
   const load = v => {
@@ -105,8 +105,8 @@
   vids.forEach(v => {
     const h = holder(v);
     if (v.hasAttribute('data-eager')) load(v);
-    v.addEventListener('playing', () => h.classList.remove('is-blocked'));
-    const toggle = () => { load(v); if (v.paused) { v.dataset.userPaused = ''; play(v, true); } else { v.dataset.userPaused = '1'; v.pause(); } };
+    v.addEventListener('playing', () => h.classList.remove('is-blocked', 'is-held'));
+    const toggle = () => { load(v); if (v.paused) { v.dataset.userPaused = ''; play(v, true); } else { v.dataset.userPaused = '1'; v.pause(); h.classList.add('is-held'); } };
     h.addEventListener('click', toggle);
     h.tabIndex = 0; h.setAttribute('role', 'button');
     h.setAttribute('aria-label', 'Play or pause the video. ' + (v.getAttribute('aria-label') || ''));

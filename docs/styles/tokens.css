@@ -1,6 +1,7 @@
 /* DaP project page — design tokens
-   White ground, near-black ink, set like a printed paper. Marcellus for the wordmark and headings, ET Book for
-   text and every numeral, Instrument Sans for controls. The fonts are served from assets/fonts.
+   White ground, near-black ink, set like a printed paper. Marcellus for headings, ET Book for text and every
+   numeral, Instrument Sans for controls. The fonts are served from assets/fonts. The name DaP is not typed: it is
+   drawn from the outlines of Playfair Display Bold (the symbol at the top of index.html).
    One accent, the teal of the paper's figures. Lengths are in rem: 1rem is 16px up to a 1440px window and grows
    to 22px on very wide ones, so the page keeps its proportions there. */
 
@@ -34,7 +35,7 @@
   --accent-line:    rgba(23, 128, 122, 0.42);
 
   /* --- author marks: equal contribution, corresponding author, project lead --- */
-  --mk-eq:          #17807A;
+  --mk-eq:          #BF4A27;   /* the same vermilion as the project lead */
   --mk-corr:        #2B5DAA;
   --mk-lead:        #BF4A27;
 
@@ -75,6 +76,7 @@
   --container-w: 80rem;
   --container-pad: clamp(1.25rem, 4vw, 3.5rem);
   --nav-height: 4rem;
+  --mark-ratio: 186.66 / 71.22;   /* width over height of the wordmark's outline */
 
   /* --- radii --- */
   --r-sm:   0.5rem;

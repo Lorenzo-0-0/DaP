@@ -24,10 +24,12 @@ The sections alternate between white and a pale band.
 - `docs/styles/tokens.css`: colours, typefaces, sizes. Lengths are in rem; 1rem is 16px up to a 1440px window and
   grows to 22px on very wide ones, so the layout keeps its proportions there.
 - `docs/styles/site.css`: layout and components.
-- `docs/scripts/site.js`: videos that play in view, the stage bar of the salt task (its boundaries are the
+- `docs/scripts/site.js`: videos that play in view, the stage list of the salt task (its boundaries are the
   `data-bounds` of the list, in seconds of the recording), the chart, the figure lightbox.
-- Type: Marcellus (name, headings), ET Book (text and every numeral), Instrument Sans (navigation, buttons), served
+- Type: Marcellus (headings), ET Book (text and every numeral), Instrument Sans (navigation, buttons), served
   from `docs/assets/fonts`. No italic; mathematics is set by KaTeX.
+- The name DaP is drawn, not typed: the outlines of Playfair Display Bold, as an SVG symbol at the top of
+  `docs/index.html`. The title page and the navigation refer to it, and no font file is served for it.
 - From the jsDelivr CDN, pinned by version and by an integrity hash: KaTeX 0.16.10 (equations) and Lenis 1.1.13
   (damped scrolling). Without them the page shows the equations as plain text and scrolls natively.
 
@@ -40,9 +42,11 @@ The sections alternate between white and a pale band.
 | Equations | Sec. III of the paper, written as TeX in `docs/index.html` |
 | Chart of success rates | the paper's counts of successful trials, in `docs/scripts/site.js` |
 | `docs/assets/fonts/` | Marcellus and Instrument Sans (SIL Open Font License), ET Book (MIT, see the licence file) |
+| The name DaP | outlines of Playfair Display Bold (SIL Open Font License) |
 | `docs/assets/img/sharpa.svg`, `marslab.png` | the logos of the two affiliations |
 | `docs/assets/video/` | cut by `tools/encode.sh` (the crop, the range and the speed of every clip are in its table) |
 | `docs/assets/paper/DaP.pdf` | the arXiv build of the paper |
 
 Every robot clip is one continuous take at a constant speed, which the badge on the clip states. The clips of the
-dataset play at real speed.
+dataset play at real speed. Two cameras recorded the runs: the title page shows the close view, and Real-Robot
+Experiments shows the view of the second camera, in which the robot's head is in the picture.
