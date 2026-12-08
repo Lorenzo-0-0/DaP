@@ -1,7 +1,7 @@
 /* DaP project page — design tokens
    White ground, near-black ink, set like a printed paper. Marcellus for headings, ET Book for text and every
-   numeral, Instrument Sans for controls. The fonts are served from assets/fonts. The name DaP is not typed: it is
-   drawn from the outlines of Playfair Display Bold (the symbol at the top of index.html).
+   numeral, Instrument Sans for controls. The fonts are served from assets/fonts. The name DaP in the navigation is not
+   typed: it is drawn from the outlines of Playfair Display Bold (the symbol at the top of index.html).
    One accent, the teal of the paper's figures. Lengths are in rem: 1rem is 16px up to a 1440px window and grows
    to 22px on very wide ones, so the page keeps its proportions there. */
 

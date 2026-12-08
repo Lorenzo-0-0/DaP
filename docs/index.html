@@ -37,8 +37,8 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/marcellus-latin.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff" href="assets/fonts/et-book-roman.woff" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous" />
-  <link rel="stylesheet" href="styles/tokens.css?v=5" />
-  <link rel="stylesheet" href="styles/site.css?v=5" />
+  <link rel="stylesheet" href="styles/tokens.css?v=6" />
+  <link rel="stylesheet" href="styles/site.css?v=6" />
   <link rel="preload" as="image" href="assets/poster/salt.jpg" fetchpriority="high" />
   <script>(function(d){d.classList.remove('no-js');if(/[?&]static\b/.test(location.search))d.classList.add('is-static');})(document.documentElement)</script>
 </head>
@@ -54,9 +54,9 @@
     <a href="#top" class="nav__brand" aria-label="DaP, back to top"><svg class="mark" viewBox="0 0 186.660 71.220" aria-hidden="true" focusable="false"><use href="#dap-mark" /></svg></a>
     <ul class="nav__links">
       <li><a class="nav__link" href="#abstract" data-spy-for="abstract">Abstract</a></li>
-      <li><a class="nav__link" href="#method" data-spy-for="method">Method</a></li>
       <li><a class="nav__link" href="#experiments" data-spy-for="experiments">Experiments</a></li>
       <li><a class="nav__link" href="#engine" data-spy-for="engine">Data engine</a></li>
+      <li><a class="nav__link" href="#method" data-spy-for="method">Method</a></li>
       <li><a class="nav__link" href="#cite" data-spy-for="cite">BibTeX</a></li>
     </ul>
     <a class="nav__cta" href="assets/paper/DaP.pdf" target="_blank" rel="noopener">Paper<span class="nav__arr" aria-hidden="true">↗</span></a>
@@ -71,9 +71,9 @@
       <i aria-hidden="true"></i>
       <a href="https://marslab.tech/" target="_blank" rel="noopener" aria-label="MARS Lab, Nanyang Technological University"><img class="hero__logo" src="assets/img/marslab.png" alt="MARS Lab, Nanyang Technological University" width="81" height="34" /></a>
     </p>
-    <h1 class="hero__h1">
-      <span class="hero__word"><span class="vh">DaP</span><svg class="mark" viewBox="0 0 186.660 71.220" aria-hidden="true" focusable="false"><use href="#dap-mark" /></svg></span>
-      <span class="hero__title"><span><b>D</b>ataset <b>a</b>s <b>P</b>olicy:</span> <span>Generalizing Dexterity through Agentic Composition</span></span>
+    <h1 class="hero__title">
+      <span class="hero__t1"><b>D</b>ataset <b>a</b>s <b>P</b>olicy:</span>
+      <span class="hero__t2">Generalizing Dexterity through Agentic Composition</span>
     </h1>
     <p class="hero__authors">
       <span class="au-row">
@@ -180,77 +180,6 @@
   </div>
 </section>
 
-<!-- ============================== METHOD ============================== -->
-<section id="method" class="section section--band" data-spy-section>
-  <div class="container">
-    <header class="sec-head" data-reveal>
-      <h2 class="section-title">Method</h2>
-      <p class="section-lead">A coding agent solves a task by building on contact snippets from a teleoperation dataset, without training a model.</p>
-    </header>
-
-    <figure class="plate" data-reveal>
-      <div class="plate__frame">
-        <a class="plate__zoom" href="assets/fig/fig2-2800.webp" data-zoom aria-label="Enlarge figure 2">
-          <img src="assets/fig/fig2-1400.webp" srcset="assets/fig/fig2-1400.webp 1400w, assets/fig/fig2-2800.webp 2800w" sizes="(min-width: 1336px) 1160px, 88vw" width="2800" height="1286" loading="lazy" decoding="async"
-               alt="Overview of DaP in three panels. A: contact snippet extraction, with demonstrations, contact-based segmentation from the fingertip force, and the snippet graph. B: visual and tactile adaptation. C: agentic composition, with the task program of the eight-stage salt task and the retrieval, coding, memory, and recovery functions of the agent." />
-        </a>
-      </div>
-      <figcaption class="plate__cap"><b>Figure 2.</b> Overview of DaP.</figcaption>
-    </figure>
-
-    <ol class="steps">
-      <li class="step" data-reveal>
-        <span class="step__num" aria-hidden="true">A</span>
-        <div class="step__text">
-          <h3 class="step__title">Contact snippet extraction</h3>
-          <p class="step__when">Offline</p>
-          <p class="step__body">Each demonstration is segmented at contact changes, which are located from the fingertip forces. A snippet pairs a motion segment with its initial and final hand states, and snippets with compatible hand states are linked into a graph.</p>
-        </div>
-        <div class="eqn">
-          <div data-katex-display="\mathbf{p}_i=\big(\boldsymbol{\tau}_i,\;h_i^{\mathrm{in}},\;h_i^{\mathrm{out}}\big)"><span class="eqn__raw">p_i = (τ_i, h_i^in, h_i^out)</span></div>
-          <div data-katex-display="\mathcal{E}=\bigcup_{a\in\{\mathrm{L},\mathrm{R}\}}\big\{(\mathbf{p}_i,\mathbf{p}_j)\in\mathcal{P}_a\times\mathcal{P}_a\,:\,h_i^{\mathrm{out}}\sim h_j^{\mathrm{in}}\big\}"><span class="eqn__raw">E = ∪_a { (p_i, p_j) ∈ P_a × P_a : h_i^out ∼ h_j^in }</span></div>
-        </div>
-      </li>
-      <li class="step" data-reveal>
-        <span class="step__num" aria-hidden="true">B</span>
-        <div class="step__text">
-          <h3 class="step__title">Visual and tactile adaptation</h3>
-          <p class="step__when">Online, for each snippet</p>
-          <p class="step__body">Stereo vision fits a simple shape to the new object, and the agent decides where on it the contact is placed. Each finger then scales its demonstrated closing until every fingertip presses with at least a minimum force.</p>
-        </div>
-        <div class="eqn">
-          <div data-katex-display="{}^{\mathrm{b}}_{\mathrm{w}}\mathbf{T}^{\mathrm{cmd}}(t)={}^{\mathrm{b}}_{\mathrm{o}}\mathbf{T}\;{}^{\mathrm{o}}_{\mathrm{c}}\mathbf{T}\;{}^{\mathrm{c}}_{\mathrm{w}}\mathbf{T}(t)"><span class="eqn__raw">T_bw^cmd(t) = T_bo T_oc T_cw(t)</span></div>
-          <div data-katex-display="\mathbf{q}^{\mathrm{cmd}}_k(t)=\mathbf{q}^{\mathrm{in}}_k+\alpha_k\big(\mathbf{q}_k(t)-\mathbf{q}^{\mathrm{in}}_k\big)"><span class="eqn__raw">q_k^cmd(t) = q_k^in + α_k (q_k(t) − q_k^in)</span></div>
-        </div>
-      </li>
-      <li class="step" data-reveal>
-        <span class="step__num" aria-hidden="true">C</span>
-        <div class="step__text">
-          <h3 class="step__title">Agentic composition</h3>
-          <p class="step__when">Online, for each instruction</p>
-          <p class="step__body">From the instruction and images of the scene, the coding agent selects a path in the graph for each hand. Its task program executes this path and adds the motions that the dataset lacks, such as stirring.</p>
-        </div>
-        <dl class="terms">
-          <div><dt>Retrieval</dt><dd>A snippet for each node of the path</dd></div>
-          <div><dt>Coding</dt><dd>The motions that no snippet covers</dd></div>
-          <div><dt>Recovery</dt><dd>A failed call is revised and resumed</dd></div>
-          <div><dt>Memory</dt><dd>Successful snippets, stored by object</dd></div>
-        </dl>
-      </li>
-    </ol>
-
-    <figure class="plate plate--split" data-reveal>
-      <div class="plate__frame">
-        <a class="plate__zoom" href="assets/fig/fig3-1600.webp" data-zoom aria-label="Enlarge figure 3">
-          <img src="assets/fig/fig3-800.webp" srcset="assets/fig/fig3-800.webp 800w, assets/fig/fig3-1600.webp 1600w" sizes="(min-width: 1180px) 660px, 88vw" width="1600" height="775" loading="lazy" decoding="async"
-               alt="A: a hand grasps a can, with the base frame, the object frame at the object center, the contact frame at the centroid of the fingertips in contact, and the wrist frame. B: the contact placement on the object, shown at two heights." />
-        </a>
-      </div>
-      <figcaption class="plate__cap"><b>Figure 3.</b> The wrist motion of a snippet is stored in a contact frame <span data-katex="\mathrm{c}">c</span> at the centroid of the fingertips in contact. On a new object <span data-katex="\mathrm{o}">o</span>, the agent sets the contact placement <span data-katex="{}^{\mathrm{o}}_{\mathrm{c}}\mathbf{T}">T_oc</span>, for example at a cap rim.</figcaption>
-    </figure>
-  </div>
-</section>
-
 <!-- ============================== EXPERIMENTS ============================== -->
 <section id="experiments" class="section" data-spy-section>
   <div class="container">
@@ -318,33 +247,38 @@
         <p class="sub-lead">Snippets from the dataset task “Unscrew bottle cap” transfer to three bottles that the dataset does not contain. Pick and place under flashing colored light uses snippets from three further tasks.</p>
       </header>
 
-      <!-- cap unscrewing: the source task in the dataset, then the three bottles -->
+      <!-- cap unscrewing: two demonstrations of the source task in the dataset, then the three bottles -->
       <div class="takes">
         <figure class="take take--src" data-reveal>
-          <div class="vid vid--54" data-video>
-            <video muted loop playsinline preload="none" poster="assets/poster/src-unscrew-blue.jpg" data-src="assets/video/src-unscrew-blue.mp4" aria-label="Teleoperated demonstration of the dataset task Unscrew bottle cap, seen by the head camera."></video>
-            <span class="vtag">SharpaDex</span>
-            <span class="vbadge">1×</span>
+          <div class="duo">
+            <div class="vid" data-video>
+              <video muted loop playsinline preload="none" poster="assets/poster/src-unscrew-small.jpg" data-src="assets/video/src-unscrew-small.mp4" aria-label="Teleoperated demonstration of the dataset task Unscrew bottle cap with a small bottle, seen by the head camera."></video>
+              <span class="vtag">SharpaDex</span>
+            </div>
+            <div class="vid" data-video>
+              <video muted loop playsinline preload="none" poster="assets/poster/src-unscrew-large.jpg" data-src="assets/video/src-unscrew-large.mp4" aria-label="Teleoperated demonstration of the dataset task Unscrew bottle cap with a large bottle, seen by the head camera."></video>
+              <span class="vbadge">1×</span>
+            </div>
           </div>
-          <figcaption class="take__cap"><span class="take__name">“Unscrew bottle cap”</span><span class="take__score">Source task</span><span class="take__note">A teleoperated demonstration in the dataset, at real speed</span></figcaption>
+          <figcaption class="take__cap"><span class="take__name">“Unscrew bottle cap”</span><span class="take__score">Source task</span><span class="take__note">Two teleoperated demonstrations in the dataset, at real speed</span></figcaption>
         </figure>
         <figure class="take" data-reveal style="--reveal-delay: 90ms">
-          <div class="vid vid--54" data-video>
-            <video muted loop playsinline preload="none" poster="assets/poster/unscrew-1.jpg" data-src="assets/video/unscrew-1.mp4" aria-label="Real robot. DaP unscrews the cap of bottle 1."></video>
+          <div class="vid" data-video>
+            <video muted loop playsinline preload="none" poster="assets/poster/bottle-1.jpg" data-src="assets/video/bottle-1.mp4" aria-label="Real robot. DaP unscrews the cap of bottle 1."></video>
             <span class="vbadge">16×</span>
           </div>
           <figcaption class="take__cap"><span class="take__name">Cap unscrewing</span><span class="take__score">9 of 10 trials</span><span class="take__note">Bottle 1</span></figcaption>
         </figure>
         <figure class="take" data-reveal>
-          <div class="vid vid--54" data-video>
-            <video muted loop playsinline preload="none" poster="assets/poster/unscrew-2.jpg" data-src="assets/video/unscrew-2.mp4" aria-label="Real robot. DaP unscrews the cap of bottle 2."></video>
+          <div class="vid" data-video>
+            <video muted loop playsinline preload="none" poster="assets/poster/bottle-2.jpg" data-src="assets/video/bottle-2.mp4" aria-label="Real robot. DaP unscrews the cap of bottle 2."></video>
             <span class="vbadge">8×</span>
           </div>
           <figcaption class="take__cap"><span class="take__name">Cap unscrewing</span><span class="take__score">4 of 10 trials</span><span class="take__note">Bottle 2, glass with a narrow neck</span></figcaption>
         </figure>
         <figure class="take" data-reveal style="--reveal-delay: 90ms">
-          <div class="vid vid--54" data-video>
-            <video muted loop playsinline preload="none" poster="assets/poster/unscrew-3.jpg" data-src="assets/video/unscrew-3.mp4" aria-label="Real robot. DaP unscrews the cap of bottle 3."></video>
+          <div class="vid" data-video>
+            <video muted loop playsinline preload="none" poster="assets/poster/bottle-3.jpg" data-src="assets/video/bottle-3.mp4" aria-label="Real robot. DaP unscrews the cap of bottle 3."></video>
             <span class="vbadge">16×</span>
           </div>
           <figcaption class="take__cap"><span class="take__name">Cap unscrewing</span><span class="take__score">9 of 10 trials</span><span class="take__note">Bottle 3</span></figcaption>
@@ -445,6 +379,77 @@
   </div>
 </section>
 
+<!-- ============================== METHOD ============================== -->
+<section id="method" class="section" data-spy-section>
+  <div class="container">
+    <header class="sec-head" data-reveal>
+      <h2 class="section-title">Method</h2>
+      <p class="section-lead">A coding agent solves a task by building on contact snippets from a teleoperation dataset, without training a model.</p>
+    </header>
+
+    <figure class="plate" data-reveal>
+      <div class="plate__frame">
+        <a class="plate__zoom" href="assets/fig/fig2-2800.webp" data-zoom aria-label="Enlarge figure 2">
+          <img src="assets/fig/fig2-1400.webp" srcset="assets/fig/fig2-1400.webp 1400w, assets/fig/fig2-2800.webp 2800w" sizes="(min-width: 1336px) 1160px, 88vw" width="2800" height="1286" loading="lazy" decoding="async"
+               alt="Overview of DaP in three panels. A: contact snippet extraction, with demonstrations, contact-based segmentation from the fingertip force, and the snippet graph. B: visual and tactile adaptation. C: agentic composition, with the task program of the eight-stage salt task and the retrieval, coding, memory, and recovery functions of the agent." />
+        </a>
+      </div>
+      <figcaption class="plate__cap"><b>Figure 2.</b> Overview of DaP.</figcaption>
+    </figure>
+
+    <ol class="steps">
+      <li class="step" data-reveal>
+        <span class="step__num" aria-hidden="true">A</span>
+        <div class="step__text">
+          <h3 class="step__title">Contact snippet extraction</h3>
+          <p class="step__when">Offline</p>
+          <p class="step__body">Each demonstration is segmented at contact changes, which are located from the fingertip forces. A snippet pairs a motion segment with its initial and final hand states, and snippets with compatible hand states are linked into a graph.</p>
+        </div>
+        <div class="eqn">
+          <div data-katex-display="\mathbf{p}_i=\big(\boldsymbol{\tau}_i,\;h_i^{\mathrm{in}},\;h_i^{\mathrm{out}}\big)"><span class="eqn__raw">p_i = (τ_i, h_i^in, h_i^out)</span></div>
+          <div data-katex-display="\mathcal{E}=\bigcup_{a\in\{\mathrm{L},\mathrm{R}\}}\big\{(\mathbf{p}_i,\mathbf{p}_j)\in\mathcal{P}_a\times\mathcal{P}_a\,:\,h_i^{\mathrm{out}}\sim h_j^{\mathrm{in}}\big\}"><span class="eqn__raw">E = ∪_a { (p_i, p_j) ∈ P_a × P_a : h_i^out ∼ h_j^in }</span></div>
+        </div>
+      </li>
+      <li class="step" data-reveal>
+        <span class="step__num" aria-hidden="true">B</span>
+        <div class="step__text">
+          <h3 class="step__title">Visual and tactile adaptation</h3>
+          <p class="step__when">Online, for each snippet</p>
+          <p class="step__body">Stereo vision fits a simple shape to the new object, and the agent decides where on it the contact is placed. Each finger then scales its demonstrated closing until every fingertip presses with at least a minimum force.</p>
+        </div>
+        <div class="eqn">
+          <div data-katex-display="{}^{\mathrm{b}}_{\mathrm{w}}\mathbf{T}^{\mathrm{cmd}}(t)={}^{\mathrm{b}}_{\mathrm{o}}\mathbf{T}\;{}^{\mathrm{o}}_{\mathrm{c}}\mathbf{T}\;{}^{\mathrm{c}}_{\mathrm{w}}\mathbf{T}(t)"><span class="eqn__raw">T_bw^cmd(t) = T_bo T_oc T_cw(t)</span></div>
+          <div data-katex-display="\mathbf{q}^{\mathrm{cmd}}_k(t)=\mathbf{q}^{\mathrm{in}}_k+\alpha_k\big(\mathbf{q}_k(t)-\mathbf{q}^{\mathrm{in}}_k\big)"><span class="eqn__raw">q_k^cmd(t) = q_k^in + α_k (q_k(t) − q_k^in)</span></div>
+        </div>
+      </li>
+      <li class="step" data-reveal>
+        <span class="step__num" aria-hidden="true">C</span>
+        <div class="step__text">
+          <h3 class="step__title">Agentic composition</h3>
+          <p class="step__when">Online, for each instruction</p>
+          <p class="step__body">From the instruction and images of the scene, the coding agent selects a path in the graph for each hand. Its task program executes this path and adds the motions that the dataset lacks, such as stirring.</p>
+        </div>
+        <dl class="terms">
+          <div><dt>Retrieval</dt><dd>A snippet for each node of the path</dd></div>
+          <div><dt>Coding</dt><dd>The motions that no snippet covers</dd></div>
+          <div><dt>Recovery</dt><dd>A failed call is revised and resumed</dd></div>
+          <div><dt>Memory</dt><dd>Successful snippets, stored by object</dd></div>
+        </dl>
+      </li>
+    </ol>
+
+    <figure class="plate plate--split" data-reveal>
+      <div class="plate__frame">
+        <a class="plate__zoom" href="assets/fig/fig3-1600.webp" data-zoom aria-label="Enlarge figure 3">
+          <img src="assets/fig/fig3-800.webp" srcset="assets/fig/fig3-800.webp 800w, assets/fig/fig3-1600.webp 1600w" sizes="(min-width: 1180px) 660px, 88vw" width="1600" height="775" loading="lazy" decoding="async"
+               alt="A: a hand grasps a can, with the base frame, the object frame at the object center, the contact frame at the centroid of the fingertips in contact, and the wrist frame. B: the contact placement on the object, shown at two heights." />
+        </a>
+      </div>
+      <figcaption class="plate__cap"><b>Figure 3.</b> The wrist motion of a snippet is stored in a contact frame <span data-katex="\mathrm{c}">c</span> at the centroid of the fingertips in contact. On a new object <span data-katex="\mathrm{o}">o</span>, the agent sets the contact placement <span data-katex="{}^{\mathrm{o}}_{\mathrm{c}}\mathbf{T}">T_oc</span>, for example at a cap rim.</figcaption>
+    </figure>
+  </div>
+</section>
+
 <!-- ============================== CITE ============================== -->
 <section id="cite" class="section" data-spy-section>
   <div class="container">
@@ -483,6 +488,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha256-spWPFC+DLw1eVHze935vrfzha+pgmC/Iu/UDlaJDnfg=" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoBPJpTUs74ddyc4bFZSM1TVlQDA60VBbJS0oA934VSz82sBx1X7kSx2ATBDIyd" crossorigin="anonymous" defer></script>
-<script src="scripts/site.js?v=5" defer></script>
+<script src="scripts/site.js?v=6" defer></script>
 </body>
 </html>

@@ -15,9 +15,9 @@ show every part without motion, for example for a screenshot.
 
 ## How the page is built
 
-A white page set like a printed paper: a centred title page (logos, the name, the title, the authors with their
-marks), a mosaic of four robot runs, then Abstract, Method, Real-Robot Experiments, Data Engine and BibTeX.
-The sections alternate between white and a pale band.
+A white page set like a printed paper: a centred title page (logos, the title in two lines, the authors with
+their marks), a mosaic of four robot runs, then Abstract, Real-Robot Experiments, Data Engine, Method and BibTeX.
+The videos come before the method. The Data Engine stands on a pale band, the other sections on white.
 
 - `docs/index.html`: all text. The success counts appear under the clips, in `CHARTS` at the top of the chart code
   in `docs/scripts/site.js`, and in the `<noscript>` table: change all three.
@@ -29,7 +29,7 @@ The sections alternate between white and a pale band.
 - Type: Marcellus (headings), ET Book (text and every numeral), Instrument Sans (navigation, buttons), served
   from `docs/assets/fonts`. No italic; mathematics is set by KaTeX.
 - The name DaP is drawn, not typed: the outlines of Playfair Display Bold, as an SVG symbol at the top of
-  `docs/index.html`. The title page and the navigation refer to it, and no font file is served for it.
+  `docs/index.html`. The navigation refers to it, and no font file is served for it.
 - From the jsDelivr CDN, pinned by version and by an integrity hash: KaTeX 0.16.10 (equations) and Lenis 1.1.13
   (damped scrolling). Without them the page shows the equations as plain text and scrolls natively.
 
@@ -48,5 +48,6 @@ The sections alternate between white and a pale band.
 | `docs/assets/paper/DaP.pdf` | the arXiv build of the paper |
 
 Every robot clip is one continuous take at a constant speed, which the badge on the clip states. The clips of the
-dataset play at real speed. Two cameras recorded the runs: the title page shows the close view, and Real-Robot
-Experiments shows the view of the second camera, in which the robot's head is in the picture.
+dataset play at real speed. Two cameras recorded the runs. The clips show the close view, except the salt task
+in Real-Robot Experiments, which shows the view of the second camera with the robot's head in the picture. The two
+demonstrations of "Unscrew bottle cap" are cut upright around the hands and stand side by side in one tile.
