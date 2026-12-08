@@ -10,6 +10,7 @@
   <link rel="canonical" href="https://jingliangli.com/DaP/" />
   <meta property="og:url" content="https://jingliangli.com/DaP/" />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DaP" />
   <meta property="og:title" content="Dataset as Policy: Generalizing Dexterity through Agentic Composition" />
   <meta property="og:description" content="A coding agent adapts and composes contact snippets from a public teleoperation dataset into programs for new dexterous tasks, without policy training or new demonstrations." />
   <meta property="og:image" content="https://jingliangli.com/DaP/assets/img/og.jpg" />
@@ -33,561 +34,441 @@
   <meta name="citation_pdf_url" content="https://jingliangli.com/DaP/assets/paper/DaP.pdf" />
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" />
-  <link rel="stylesheet" href="styles/site.css?v=3" />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/marcellus-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff" href="assets/fonts/et-book-roman.woff" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous" />
+  <link rel="stylesheet" href="styles/tokens.css?v=4" />
+  <link rel="stylesheet" href="styles/site.css?v=4" />
+  <link rel="preload" as="image" href="assets/poster/salt.jpg" fetchpriority="high" />
   <script>(function(d){d.classList.remove('no-js');if(/[?&]static\b/.test(location.search))d.classList.add('is-static');})(document.documentElement)</script>
 </head>
 <body>
 
-<div class="progress" data-progress></div>
-
-<!-- ================================================================ HERO -->
-<!-- The first screen holds still for one screen of scrolling while the white sheet slides over it. -->
-<div class="top">
-<header id="top" class="hero">
-  <div class="hero__frame">
-    <nav class="nav nav--hero" aria-label="Primary">
-      <div class="nav__inner">
-        <a href="#top" class="nav__brand" aria-label="DaP, top of the page">DaP</a>
-        <ul class="nav__links">
-          <li><a class="nav__link" href="#idea">Idea</a></li>
-          <li><a class="nav__link" href="#results">Results</a></li>
-          <li><a class="nav__link" href="#method">Method</a></li>
-          <li><a class="nav__link" href="#cite">Cite</a></li>
-        </ul>
-        <a class="nav__cta" href="assets/paper/DaP.pdf" target="_blank" rel="noopener">Paper <span aria-hidden="true">↗</span></a>
-      </div>
-    </nav>
-
-    <div class="wall" data-wall role="group" aria-label="Five runs of DaP on a real robot">
-      <a class="wall__tile wall__tile--wide" href="#new-task" aria-label="The eight-stage salt task. Go to this result">
-        <video muted playsinline loop preload="none" poster="assets/poster/salt.jpg" data-src="assets/video/salt.mp4" data-start="7.2" aria-hidden="true"></video>
-      </a>
-      <a class="wall__tile" href="#cap-unscrewing" aria-label="Cap unscrewing on an unseen bottle. Go to this result">
-        <video muted playsinline loop preload="none" poster="assets/poster/bottle-1.jpg" data-src="assets/video/bottle-1.mp4" data-start="6" aria-hidden="true"></video>
-      </a>
-      <a class="wall__tile" href="#pick-place" aria-label="Pick and place under flashing colored light. Go to this result">
-        <video muted playsinline loop preload="none" poster="assets/poster/pick-place.jpg" data-src="assets/video/pick-place.mp4" data-start="9.2" aria-hidden="true"></video>
-      </a>
-      <a class="wall__tile wall__tile--opt" href="#cap-unscrewing" aria-label="Cap unscrewing on another unseen bottle. Go to this result">
-        <video muted playsinline loop preload="none" poster="assets/poster/bottle-3.jpg" data-src="assets/video/bottle-3.mp4" data-start="11.2" aria-hidden="true"></video>
-      </a>
-      <a class="wall__tile wall__tile--opt" href="#engine" aria-label="DaP collects demonstrations of a new task. Go to this result">
-        <video muted playsinline loop preload="none" poster="assets/poster/fruit-dap.jpg" data-src="assets/video/fruit-dap.mp4" data-start="8.8" aria-hidden="true"></video>
-      </a>
-    </div>
-    <div class="hero__shade" aria-hidden="true"></div>
-
-    <p class="hero__chip"><i aria-hidden="true"></i>Sharpa North · autonomous · 4–16×</p>
-
-    <div class="hero__body">
-      <h1 class="hero__title"><span class="mask"><span class="mask__in"><b>D</b>ataset <b>a</b>s <b>P</b>olicy</span></span><span class="vh">: Generalizing Dexterity through Agentic Composition</span></h1>
-      <p class="hero__sub" aria-hidden="true">Generalizing Dexterity through Agentic Composition</p>
-
-      <div class="hero__credits">
-        <p class="hero__authors">
-          <span class="row">
-            <span><a href="https://jingliangli.com/" target="_blank" rel="noopener">Jingliang Li</a><sup>1,2,*</sup>,</span>
-            <span>Daoyuan Zhu<sup>1,2,*</sup>,</span>
-            <span><a href="https://jiajindou.com/" target="_blank" rel="noopener">Jindou Jia</a><sup>2,*</sup>,</span>
-          </span>
-          <span class="row">
-            <span><a href="https://scholar.google.com/citations?user=xrXqa8AAAAAJ" target="_blank" rel="noopener">Jiahua Dong</a><sup>2</sup>,</span>
-            <span><a href="https://morpheus-an.github.io/" target="_blank" rel="noopener">Tuo An</a><sup>2</sup>,</span>
-            <span>Yuxuan Hu<sup>2</sup>,</span>
-          </span>
-          <span class="row">
-            <span><a href="https://si-lhouette.github.io/" target="_blank" rel="noopener">Yuman Gao</a><sup>1,†</sup>,</span>
-            <span><a href="https://marsyang.site/" target="_blank" rel="noopener">Jianfei Yang</a><sup>2,†</sup></span>
-          </span>
-        </p>
-        <p class="hero__affil"><span><sup>1</sup>Sharpa Robotics</span><span><sup>2</sup>Nanyang Technological University</span></p>
-        <p class="hero__marks"><span><sup>*</sup>Equal contribution</span><span><sup>†</sup>Corresponding authors</span></p>
-      </div>
-
-      <div class="hero__cta">
-        <a class="btn btn--solid" href="assets/paper/DaP.pdf" target="_blank" rel="noopener">
-          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v5h5M6 3h8l5 5v13H6V3z"/></svg>
-          Paper
-        </a>
-        <a class="btn btn--glass" href="https://huggingface.co/datasets/Sharpa-Robotics/SharpaDex-v1.0" target="_blank" rel="noopener" title="SharpaDex v1.0 on Hugging Face">
-          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
-          Dataset
-        </a>
-        <a class="btn btn--glass" href="#cite">
-          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12a4 4 0 014 4v12H4z M8 8h6M8 12h8M8 16h5"/></svg>
-          BibTeX
-        </a>
-      </div>
-    </div>
-
-    <a class="hero__scroll" href="#idea" aria-label="Scroll to the idea"><span>Scroll</span><i aria-hidden="true"></i></a>
-  </div>
-</header>
-</div>
-
-<div class="sheet" data-sheet>
-<!-- the same navigation in ink: it rides on the top edge of the sheet and then stays at the top -->
-<nav class="nav nav--sheet" aria-label="Sections" data-nav>
+<nav class="nav" aria-label="Primary">
   <div class="nav__inner">
-    <a href="#top" class="nav__brand" aria-label="DaP, top of the page">DaP</a>
+    <a href="#top" class="nav__brand" aria-label="DaP, back to top">DaP</a>
     <ul class="nav__links">
-      <li><a class="nav__link" href="#idea" data-spy="idea">Idea</a></li>
-      <li><a class="nav__link" href="#results" data-spy="results">Results</a></li>
-      <li><a class="nav__link" href="#method" data-spy="method">Method</a></li>
-      <li><a class="nav__link" href="#cite" data-spy="cite">Cite</a></li>
+      <li><a class="nav__link" href="#abstract" data-spy-for="abstract">Abstract</a></li>
+      <li><a class="nav__link" href="#method" data-spy-for="method">Method</a></li>
+      <li><a class="nav__link" href="#experiments" data-spy-for="experiments">Experiments</a></li>
+      <li><a class="nav__link" href="#engine" data-spy-for="engine">Data engine</a></li>
+      <li><a class="nav__link" href="#cite" data-spy-for="cite">BibTeX</a></li>
     </ul>
-    <a class="nav__cta" href="assets/paper/DaP.pdf" target="_blank" rel="noopener">Paper <span aria-hidden="true">↗</span></a>
+    <a class="nav__cta" href="assets/paper/DaP.pdf" target="_blank" rel="noopener">Paper<span class="nav__arr" aria-hidden="true">↗</span></a>
   </div>
 </nav>
 
-<main>
+<!-- ============================== TITLE PAGE ============================== -->
+<header id="top" class="hero" data-spy-section>
+  <div class="container hero__head">
+    <p class="hero__logos">
+      <a href="https://www.sharpa.com/" target="_blank" rel="noopener" aria-label="Sharpa"><img class="hero__logo hero__logo--sharpa" src="assets/img/sharpa.svg" alt="Sharpa" width="103" height="21" /></a>
+      <i aria-hidden="true"></i>
+      <a href="https://marslab.tech/" target="_blank" rel="noopener" aria-label="MARS Lab, Nanyang Technological University"><img class="hero__logo" src="assets/img/marslab.png" alt="MARS Lab, Nanyang Technological University" width="81" height="34" /></a>
+    </p>
+    <h1 class="hero__h1">
+      <span class="hero__word">DaP</span>
+      <span class="hero__title"><b>D</b>ataset <b>a</b>s <b>P</b>olicy: Generalizing Dexterity through Agentic Composition</span>
+    </h1>
+    <p class="hero__authors">
+      <span class="au-row">
+        <span class="au"><a href="https://jingliangli.com/" target="_blank" rel="noopener">Jingliang Li</a><sup class="au__n">1,2</sup><span class="mk mk--eq" title="Equal contribution">∗</span><span class="mk mk--lead" title="Project lead">‡</span></span>
+        <span class="au">Daoyuan Zhu<sup class="au__n">1,2</sup><span class="mk mk--eq" title="Equal contribution">∗</span></span>
+        <span class="au"><a href="https://jiajindou.com/" target="_blank" rel="noopener">Jindou Jia</a><sup class="au__n">2</sup><span class="mk mk--eq" title="Equal contribution">∗</span></span>
+      </span>
+      <span class="au-row">
+        <span class="au"><a href="https://scholar.google.com/citations?user=xrXqa8AAAAAJ" target="_blank" rel="noopener">Jiahua Dong</a><sup class="au__n">2</sup></span>
+        <span class="au"><a href="https://morpheus-an.github.io/" target="_blank" rel="noopener">Tuo An</a><sup class="au__n">2</sup></span>
+        <span class="au">Yuxuan Hu<sup class="au__n">2</sup></span>
+        <span class="au"><a href="https://si-lhouette.github.io/" target="_blank" rel="noopener">Yuman Gao</a><sup class="au__n">1</sup><span class="mk mk--corr" title="Corresponding author">†</span></span>
+        <span class="au"><a href="https://marsyang.site/" target="_blank" rel="noopener">Jianfei Yang</a><sup class="au__n">2</sup><span class="mk mk--corr" title="Corresponding author">†</span></span>
+      </span>
+    </p>
+    <p class="hero__affil">
+      <span><sup>1</sup>Sharpa Robotics</span><span><sup>2</sup>Nanyang Technological University</span>
+    </p>
+    <p class="hero__marks">
+      <span><i class="mk mk--eq" aria-hidden="true">∗</i>Equal contribution</span>
+      <span><i class="mk mk--lead" aria-hidden="true">‡</i>Project lead</span>
+      <span><i class="mk mk--corr" aria-hidden="true">†</i>Corresponding authors</span>
+    </p>
+    <div class="hero__cta">
+      <a class="btn" href="assets/paper/DaP.pdf" target="_blank" rel="noopener">
+        <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v5h5M6 3h8l5 5v13H6V3z"/></svg>
+        Paper
+      </a>
+      <a class="btn btn--ghost" href="https://huggingface.co/datasets/Sharpa-Robotics/SharpaDex-v1.0" target="_blank" rel="noopener" title="SharpaDex v1.0 on Hugging Face">
+        <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
+        Dataset
+      </a>
+      <a class="btn btn--ghost" href="#cite">
+        <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12a4 4 0 014 4v12H4z M8 8h6M8 12h8M8 16h5"/></svg>
+        BibTeX
+      </a>
+    </div>
+  </div>
 
-<!-- ================================================================ IDEA -->
-<section id="idea" class="section section--first" data-section>
-  <div class="wrap">
-    <p class="label" data-reveal><b>§ 01</b>Idea</p>
-    <h2 class="statement" data-scrub>Imitation learning needs new demonstrations for every new task. Coding agents struggle with contact-rich finger motion. <span class="statement__ours"><b>DaP</b> lets a coding agent <em>adapt and compose contact motions from human demonstrations</em> into programs for new tasks.</span></h2>
+  <div class="container container--wide">
+    <div class="mosaic">
+      <figure class="tile tile--main" data-video>
+        <video muted loop playsinline preload="auto" data-eager poster="assets/poster/salt.jpg" data-src="assets/video/salt.mp4" data-start="7.2"
+               aria-label="Real robot. DaP scoops salt with a spoon, pours it into water, stirs, and wipes the spoon with a towel."></video>
+        <span class="vbadge">8×</span>
+        <figcaption class="tile__cap"><b>Salt Task</b><span>Eight stages, absent from the dataset</span></figcaption>
+      </figure>
+      <div class="mosaic__col">
+        <figure class="tile" data-video>
+          <video muted loop playsinline preload="none" poster="assets/poster/bottle-1.jpg" data-src="assets/video/bottle-1.mp4" data-start="6" aria-label="Real robot. DaP unscrews the cap of a bottle that the dataset does not contain."></video>
+          <span class="vbadge">16×</span>
+          <figcaption class="tile__cap"><b>Cap Unscrewing</b><span>Unseen bottle</span></figcaption>
+        </figure>
+        <figure class="tile" data-video>
+          <video muted loop playsinline preload="none" poster="assets/poster/pick-place.jpg" data-src="assets/video/pick-place.mp4" data-start="9.2" aria-label="Real robot. DaP picks and places an apple and a block under flashing colored light."></video>
+          <span class="vbadge">5×</span>
+          <figcaption class="tile__cap"><b>Pick and Place</b><span>Flashing colored light</span></figcaption>
+        </figure>
+        <figure class="tile" data-video>
+          <video muted loop playsinline preload="none" poster="assets/poster/fruit-dap.jpg" data-src="assets/video/fruit-dap.mp4" data-start="8.8" aria-label="Real robot. DaP places an apple and a lemon in two bowls."></video>
+          <span class="vbadge">4×</span>
+          <figcaption class="tile__cap"><b>Fruit Placing</b><span>For the data engine</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============================== ABSTRACT ============================== -->
+<section id="abstract" class="section" data-spy-section>
+  <div class="container">
+    <header class="sec-head sec-head--text" data-reveal>
+      <h2 class="section-title">Abstract</h2>
+      <p class="abstract">Imitation learning has brought fine manipulation to multi-fingered robot hands, but every new object, scene, or task still calls for new teleoperated demonstrations and further training. Coding agents follow new instructions without robot data, yet they struggle to produce the contact-rich finger motion that dexterous manipulation requires. In Dataset as Policy (DaP), a coding agent adapts and composes contact motions from human demonstrations into programs for new tasks. On a real robot, DaP unscrews the caps of three unseen bottles, picks and places under flashing colored light, and completes an eight-stage task absent from the dataset, without policy training or new demonstrations.</p>
+    </header>
 
     <figure class="plate" data-reveal>
       <div class="plate__frame">
-        <picture>
-          <source type="image/webp" srcset="assets/fig/fig1-1400.webp 1400w, assets/fig/fig1-2800.webp 2800w" sizes="(min-width: 1400px) 1240px, 90vw" />
-          <img src="assets/fig/fig1-1400.jpg" width="2800" height="1374" alt="Overview figure of the paper. Left: the SharpaDex dataset, 300 hours and 28,993 demonstrations of 59 tasks, cut into 211,647 contact snippets, and a data engine in which verified runs become demonstrations. Center: three paradigms, imitation learning, code as policy, and DaP. Right: real-robot runs on a new eight-stage task, on three unseen bottles, and under flashing light." loading="lazy" decoding="async" />
-        </picture>
-        <button class="plate__zoom" type="button" data-zoom="assets/fig/fig1-2800.webp" aria-label="Enlarge figure 1"></button>
+        <a class="plate__zoom" href="assets/fig/fig1-2800.webp" data-zoom aria-label="Enlarge figure 1">
+          <img src="assets/fig/fig1-1400.webp" srcset="assets/fig/fig1-1400.webp 1400w, assets/fig/fig1-2800.webp 2800w" sizes="(min-width: 1336px) 1160px, 88vw" width="2800" height="1374" loading="lazy" decoding="async"
+               alt="Left: the SharpaDex dataset, 300 hours and 28,993 demonstrations of 59 tasks, cut into 211,647 contact snippets, and a data engine in which verified runs become demonstrations. Center: three paradigms, imitation learning, code as policy, and DaP. Right: real-robot runs on a new eight-stage task, on three unseen bottles, and under flashing light." />
+        </a>
       </div>
-      <figcaption class="plate__cap"><b>Fig. 1</b><span>The dataset, three paradigms, and real-robot runs.</span></figcaption>
+      <figcaption class="plate__cap"><b>Figure 1.</b> The dataset and its contact snippets, DaP beside imitation learning and code as policy, and runs on a real robot.</figcaption>
     </figure>
 
-    <ul class="stats">
-      <li class="stat" data-reveal>
-        <span class="stat__num"><span class="vh">80%</span><span aria-hidden="true"><span data-count="80">80</span><i>%</i></span></span>
-        <span class="stat__cap">of 50 real-robot trials succeed, across five test cases</span>
+    <ul class="kns" data-reveal>
+      <li class="kn">
+        <span class="kn__n">80%</span>
+        <span class="kn__l">Success rate over 50 real-robot trials</span>
+        <span class="kn__c">18% for RAX, 0% for <span class="pi" data-katex="\pi_{0.5}">π<sub>0.5</sub></span></span>
       </li>
-      <li class="stat" data-reveal style="--d: 80ms">
-        <span class="stat__num"><span class="vh">211,647</span><span aria-hidden="true" data-count="211647">211,647</span></span>
-        <span class="stat__cap">contact snippets, from 300 hours of teleoperation data</span>
+      <li class="kn">
+        <span class="kn__n">8 <small>of</small> 10</span>
+        <span class="kn__l">Successful trials of the eight-stage task</span>
+        <span class="kn__c">no demonstration covers the task</span>
       </li>
-      <li class="stat" data-reveal style="--d: 160ms">
-        <span class="stat__num"><span class="vh">8</span><span aria-hidden="true" data-count="8">8</span></span>
-        <span class="stat__cap">stages in one task that no demonstration contains</span>
-      </li>
-      <li class="stat" data-reveal style="--d: 240ms">
-        <span class="stat__num"><span class="vh">9 of 10</span><span aria-hidden="true"><span data-count="9">9</span><i class="sm">/10</i></span></span>
-        <span class="stat__cap">by a VLA model fine-tuned on 50 runs that DaP collected</span>
+      <li class="kn">
+        <span class="kn__n">211,647</span>
+        <span class="kn__l">Contact snippets in the graph</span>
+        <span class="kn__c">from 300 hours of teleoperation</span>
       </li>
     </ul>
   </div>
 </section>
 
-<!-- ============================================================= RESULTS -->
-<section id="results" class="section" data-section>
-  <div class="wrap">
-    <header class="head" data-reveal>
-      <p class="label"><b>§ 02</b>Results</p>
-      <h2 class="h2">Five test cases on a real robot, <em>without policy training or new demonstrations</em></h2>
-      <p class="lead">The dataset, SharpaDex v1.0, was recorded on another robot of the same model, with a different table, background, lighting, mounting, and camera placement.</p>
+<!-- ============================== METHOD ============================== -->
+<section id="method" class="section section--band" data-spy-section>
+  <div class="container">
+    <header class="sec-head" data-reveal>
+      <h2 class="section-title">Method</h2>
+      <p class="section-lead">A coding agent solves a task by building on contact snippets from a teleoperation dataset, without training a model.</p>
     </header>
 
-    <!-- 01 -->
-    <article class="result" id="cap-unscrewing">
-      <header class="result__head">
-        <div data-reveal>
-          <p class="kicker"><b>01</b>Unseen objects</p>
-          <h3 class="h3">Cap unscrewing on three unseen bottles</h3>
-          <p class="lead">Snippets from the dataset task <i>Unscrew bottle cap</i> transfer to three bottles that the dataset does not contain.</p>
-        </div>
-        <figure class="origin" data-reveal style="--d: 100ms">
-          <div class="clip__media" data-clip tabindex="0" role="button" aria-label="Play or pause: teleoperated demonstration of the task Unscrew bottle cap in the dataset">
-            <video muted playsinline loop preload="none" poster="assets/poster/src-unscrew.jpg" data-src="assets/video/src-unscrew.mp4"></video>
-            <span class="clip__bar"><i></i></span><span class="clip__state" aria-hidden="true"></span>
-          </div>
-          <figcaption><span class="origin__tag">From the dataset · 1×</span><span class="origin__name">Unscrew bottle cap</span></figcaption>
-        </figure>
-      </header>
-
-      <div class="trio">
-        <figure class="clip" data-reveal>
-          <div class="clip__media" data-clip tabindex="0" role="button" aria-label="Play or pause: DaP unscrews the cap of bottle 1">
-            <video muted playsinline loop preload="none" poster="assets/poster/bottle-1.jpg" data-src="assets/video/bottle-1.mp4"></video>
-            <span class="speed">16×</span><span class="clip__bar"><i></i></span><span class="clip__state" aria-hidden="true"></span>
-          </div>
-          <figcaption class="clip__cap">
-            <span class="clip__name">Bottle 1</span>
-            <span class="score">9<i>/10</i><span class="vh"> trials succeeded</span></span>
-            <span class="pips" style="--n: 9" aria-hidden="true"></span>
-          </figcaption>
-        </figure>
-        <figure class="clip" data-reveal style="--d: 80ms">
-          <div class="clip__media" data-clip tabindex="0" role="button" aria-label="Play or pause: DaP unscrews the cap of bottle 2">
-            <video muted playsinline loop preload="none" poster="assets/poster/bottle-2.jpg" data-src="assets/video/bottle-2.mp4"></video>
-            <span class="speed">8×</span><span class="clip__bar"><i></i></span><span class="clip__state" aria-hidden="true"></span>
-          </div>
-          <figcaption class="clip__cap">
-            <span class="clip__name">Bottle 2</span>
-            <span class="score">4<i>/10</i><span class="vh"> trials succeeded</span></span>
-            <span class="pips" style="--n: 4" aria-hidden="true"></span>
-            <span class="clip__note">Glass, with a narrow neck: the hardest case.</span>
-          </figcaption>
-        </figure>
-        <figure class="clip" data-reveal style="--d: 160ms">
-          <div class="clip__media" data-clip tabindex="0" role="button" aria-label="Play or pause: DaP unscrews the cap of bottle 3">
-            <video muted playsinline loop preload="none" poster="assets/poster/bottle-3.jpg" data-src="assets/video/bottle-3.mp4"></video>
-            <span class="speed">16×</span><span class="clip__bar"><i></i></span><span class="clip__state" aria-hidden="true"></span>
-          </div>
-          <figcaption class="clip__cap">
-            <span class="clip__name">Bottle 3</span>
-            <span class="score">9<i>/10</i><span class="vh"> trials succeeded</span></span>
-            <span class="pips" style="--n: 9" aria-hidden="true"></span>
-          </figcaption>
-        </figure>
-      </div>
-    </article>
-
-    <!-- 02 -->
-    <article class="result" id="pick-place">
-      <header class="result__head">
-        <div data-reveal>
-          <p class="kicker"><b>02</b>Unseen scene</p>
-          <h3 class="h3">Pick and place under flashing colored light</h3>
-        </div>
-      </header>
-
-      <div class="duo">
-        <figure class="clip" data-reveal>
-          <div class="clip__media clip__media--32" data-clip tabindex="0" role="button" aria-label="Play or pause: DaP picks and places an apple and a block under flashing colored light">
-            <video muted playsinline loop preload="none" poster="assets/poster/pick-place.jpg" data-src="assets/video/pick-place.mp4"></video>
-            <span class="speed">5×</span><span class="clip__bar"><i></i></span><span class="clip__state" aria-hidden="true"></span>
-          </div>
-        </figure>
-        <aside class="aside" data-reveal style="--d: 100ms">
-          <p class="bigscore"><span class="bigscore__num">10<i>/10</i></span><span class="bigscore__cap">trials succeed</span></p>
-          <span class="pips" style="--n: 10" aria-hidden="true"></span>
-          <p class="aside__tag">From three dataset tasks · 1×</p>
-          <ul class="sources">
-            <li class="source">
-              <div class="clip__media" data-clip tabindex="0" role="button" aria-label="Play or pause: demonstration of the task Place fruits in basket">
-                <video muted playsinline loop preload="none" poster="assets/poster/src-fruit.jpg" data-src="assets/video/src-fruit.mp4"></video>
-                <span class="clip__bar"><i></i></span><span class="clip__state" aria-hidden="true"></span>
-              </div>
-              <span class="source__name">Place fruits in basket</span>
-            </li>
-            <li class="source">
-              <div class="clip__media" data-clip tabindex="0" role="button" aria-label="Play or pause: demonstration of the task Reposition and stack blocks">
-                <video muted playsinline loop preload="none" poster="assets/poster/src-blocks.jpg" data-src="assets/video/src-blocks.mp4"></video>
-                <span class="clip__bar"><i></i></span><span class="clip__state" aria-hidden="true"></span>
-              </div>
-              <span class="source__name">Reposition and stack blocks</span>
-            </li>
-            <li class="source">
-              <div class="clip__media" data-clip tabindex="0" role="button" aria-label="Play or pause: demonstration of the task Place ball in box">
-                <video muted playsinline loop preload="none" poster="assets/poster/src-ball.jpg" data-src="assets/video/src-ball.mp4"></video>
-                <span class="clip__bar"><i></i></span><span class="clip__state" aria-hidden="true"></span>
-              </div>
-              <span class="source__name">Place ball in box</span>
-            </li>
-          </ul>
-        </aside>
-      </div>
-    </article>
-  </div>
-</section>
-
-<!-- 03: the long-horizon task, on a dark screen -->
-<section id="new-task" class="cinema" data-section>
-  <div class="wrap">
-    <header class="head" data-reveal>
-      <p class="kicker"><b>03</b>New long-horizon task</p>
-      <h2 class="h2">An eight-stage task <em>absent from the dataset</em></h2>
-      <p class="lead">Snippets from two dataset tasks combine with agent code into a task that no demonstration covers.</p>
-    </header>
-
-    <figure class="reel" data-reveal>
-      <div class="clip__media clip__media--169" data-clip id="salt-clip" tabindex="0" role="button" aria-label="Play or pause: DaP performs the eight-stage salt task">
-        <video muted playsinline loop preload="none" poster="assets/poster/salt.jpg" data-src="assets/video/salt.mp4"></video>
-        <span class="speed">8×</span><span class="clip__state" aria-hidden="true"></span>
-      </div>
-      <div class="stagebar" data-stages="salt-clip" data-bounds="0,31,68,89,118,138,169,181,201.24">
-        <ol class="stages">
-          <li><button class="stage stage--a" type="button"><span class="stage__fill"></span><span class="stage__n">1</span><span class="stage__name">Grasp spoon</span></button></li>
-          <li><button class="stage stage--a" type="button"><span class="stage__fill"></span><span class="stage__n">2</span><span class="stage__name">Scoop</span></button></li>
-          <li><button class="stage stage--a" type="button"><span class="stage__fill"></span><span class="stage__n">3</span><span class="stage__name">Pour</span></button></li>
-          <li><button class="stage stage--code" type="button"><span class="stage__fill"></span><span class="stage__n">4</span><span class="stage__name">Stir</span></button></li>
-          <li><button class="stage stage--b" type="button"><span class="stage__fill"></span><span class="stage__n">5</span><span class="stage__name">Grasp towel</span></button></li>
-          <li><button class="stage stage--b" type="button"><span class="stage__fill"></span><span class="stage__n">6</span><span class="stage__name">Wipe</span></button></li>
-          <li><button class="stage stage--code" type="button"><span class="stage__fill"></span><span class="stage__n">7</span><span class="stage__name">Separate</span></button></li>
-          <li><button class="stage stage--code" type="button"><span class="stage__fill"></span><span class="stage__n">8</span><span class="stage__name">Return</span></button></li>
-        </ol>
-      </div>
-    </figure>
-
-    <div class="credits">
-      <div class="credits__score" data-reveal>
-        <p class="bigscore"><span class="bigscore__num">8<i>/10</i></span><span class="bigscore__cap">trials succeed</span></p>
-        <span class="pips" style="--n: 8" aria-hidden="true"></span>
-        <p class="credits__note">A trial succeeds only if the robot completes all eight stages.</p>
-      </div>
-      <ul class="origins" data-reveal style="--d: 100ms">
-        <li class="origins__item">
-          <div class="clip__media" data-clip tabindex="0" role="button" aria-label="Play or pause: demonstration of the task Transfer salt between cups with spoon">
-            <video muted playsinline loop preload="none" poster="assets/poster/src-salt.jpg" data-src="assets/video/src-salt.mp4"></video>
-            <span class="clip__bar"><i></i></span><span class="clip__state" aria-hidden="true"></span>
-          </div>
-          <p><span class="origins__tag"><i class="dot dot--a"></i>Stages 1–3 · dataset</span><span class="origins__name">Transfer salt between cups with spoon</span></p>
-        </li>
-        <li class="origins__item">
-          <div class="clip__media" data-clip tabindex="0" role="button" aria-label="Play or pause: demonstration of the task Clean knife with cloth">
-            <video muted playsinline loop preload="none" poster="assets/poster/src-knife.jpg" data-src="assets/video/src-knife.mp4"></video>
-            <span class="clip__bar"><i></i></span><span class="clip__state" aria-hidden="true"></span>
-          </div>
-          <p><span class="origins__tag"><i class="dot dot--b"></i>Stages 5–6 · dataset</span><span class="origins__name">Clean knife with cloth</span></p>
-        </li>
-        <li class="origins__item origins__item--code">
-          <div class="origins__code">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5"/></svg>
-            <ol>
-              <li><b>4</b>Stir</li>
-              <li><b>7</b>Separate</li>
-              <li><b>8</b>Return</li>
-            </ol>
-          </div>
-          <p><span class="origins__tag"><i class="dot dot--code"></i>Stages 4, 7, 8 · code</span><span class="origins__name">Written by the coding agent</span></p>
-        </li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="section section--after" data-section>
-  <div class="wrap">
-    <!-- 04 -->
-    <article class="result result--first" id="baselines">
-      <header class="result__head">
-        <div data-reveal>
-          <p class="kicker"><b>04</b>Baselines</p>
-          <h3 class="h3">Against a VLA model and a coding agent</h3>
-          <p class="lead">RAX and DaP share the language model and the robot interface; only DaP has contact snippets.</p>
-        </div>
-      </header>
-
-      <div class="matrix" data-reveal>
-        <table>
-          <caption class="vh">Successful trials out of 10 per test case and method, and the average success rate</caption>
-          <thead>
-            <tr>
-              <td></td>
-              <th scope="col"><span class="th-l">Bottle 1</span><span class="th-s" aria-hidden="true">B1</span></th>
-              <th scope="col"><span class="th-l">Bottle 2</span><span class="th-s" aria-hidden="true">B2</span></th>
-              <th scope="col"><span class="th-l">Bottle 3</span><span class="th-s" aria-hidden="true">B3</span></th>
-              <th scope="col"><span class="th-l">Pick and place</span><span class="th-s" aria-hidden="true">Pick</span></th>
-              <th scope="col"><span class="th-l">Salt task</span><span class="th-s" aria-hidden="true">Salt</span></th>
-              <th scope="col" class="avg"><span class="th-l">Average</span><span class="th-s" aria-hidden="true">Avg</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="is-ours">
-              <th scope="row"><b>DaP</b><small>agent with contact snippets</small></th>
-              <td><b>9</b><span class="pips" style="--n: 9"></span></td>
-              <td><b>4</b><span class="pips" style="--n: 4"></span></td>
-              <td><b>9</b><span class="pips" style="--n: 9"></span></td>
-              <td><b>10</b><span class="pips" style="--n: 10"></span></td>
-              <td><b>8</b><span class="pips" style="--n: 8"></span></td>
-              <td class="avg">80<i>%</i></td>
-            </tr>
-            <tr class="is-rax">
-              <th scope="row"><b>RAX</b><small>code-as-policy agent</small></th>
-              <td><b>0</b><span class="pips" style="--n: 0"></span></td>
-              <td><b>0</b><span class="pips" style="--n: 0"></span></td>
-              <td><b>0</b><span class="pips" style="--n: 0"></span></td>
-              <td class="nz"><b>9</b><span class="pips" style="--n: 9"></span></td>
-              <td><b>0</b><span class="pips" style="--n: 0"></span></td>
-              <td class="avg">18<i>%</i></td>
-            </tr>
-            <tr class="is-pi">
-              <th scope="row"><b>π<sub>0.5</sub></b><small>VLA model, fine-tuned on all 59 SharpaDex tasks</small></th>
-              <td><b>0</b><span class="pips" style="--n: 0"></span></td>
-              <td><b>0</b><span class="pips" style="--n: 0"></span></td>
-              <td><b>0</b><span class="pips" style="--n: 0"></span></td>
-              <td><b>0</b><span class="pips" style="--n: 0"></span></td>
-              <td><b>0</b><span class="pips" style="--n: 0"></span></td>
-              <td class="avg">0<i>%</i></td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="matrix__note">Successful trials out of 10 per test case. All methods face the same tasks, objects, and scenes.</p>
-      </div>
-    </article>
-
-    <!-- 05 -->
-    <article class="result" id="engine">
-      <header class="result__head">
-        <div data-reveal>
-          <p class="kicker"><b>05</b>Data engine</p>
-          <h3 class="h3">Verified runs <em>become demonstrations</em></h3>
-          <p class="lead">DaP saves 50 verified executions of a task that the dataset does not contain. π<sub>0.5</sub>, fine-tuned on these demonstrations, then performs the same task.</p>
-        </div>
-      </header>
-
-      <div class="engine">
-        <figure class="clip" data-reveal>
-          <div class="clip__media" data-clip tabindex="0" role="button" aria-label="Play or pause: DaP places an apple and a lemon in two bowls">
-            <video muted playsinline loop preload="none" poster="assets/poster/fruit-dap.jpg" data-src="assets/video/fruit-dap.mp4"></video>
-            <span class="speed">4×</span><span class="clip__bar"><i></i></span><span class="clip__state" aria-hidden="true"></span>
-          </div>
-          <figcaption class="clip__cap">
-            <span class="clip__name">DaP collects the data</span>
-            <span class="score">10<i>/10</i><span class="vh"> trials succeeded</span></span>
-            <span class="pips" style="--n: 10" aria-hidden="true"></span>
-          </figcaption>
-        </figure>
-
-        <div class="engine__link" data-reveal style="--d: 80ms">
-          <span class="engine__num">50</span>
-          <span class="engine__word">demonstrations</span>
-          <svg viewBox="0 0 96 12" aria-hidden="true"><path d="M0 6h92M87 1.5 92.5 6 87 10.5"/></svg>
-          <span class="engine__word">fine-tuning</span>
-        </div>
-
-        <figure class="clip clip--other" data-reveal style="--d: 160ms">
-          <div class="clip__media" data-clip tabindex="0" role="button" aria-label="Play or pause: the fine-tuned VLA model places an apple and a lemon in two bowls">
-            <video muted playsinline loop preload="none" poster="assets/poster/fruit-pi05.jpg" data-src="assets/video/fruit-pi05.mp4"></video>
-            <span class="speed">4×</span><span class="clip__bar"><i></i></span><span class="clip__state" aria-hidden="true"></span>
-          </div>
-          <figcaption class="clip__cap">
-            <span class="clip__name">π<sub>0.5</sub> after fine-tuning</span>
-            <span class="score">9<i>/10</i><span class="vh"> trials succeeded</span></span>
-            <span class="pips" style="--n: 9" aria-hidden="true"></span>
-          </figcaption>
-        </figure>
-      </div>
-    </article>
-  </div>
-</section>
-
-<!-- ============================================================== METHOD -->
-<section id="method" class="panel" data-section>
-  <div class="wrap">
-    <header class="head" data-reveal>
-      <p class="label"><b>§ 03</b>Method</p>
-      <h2 class="h2">How DaP works</h2>
-      <p class="lead">A coding agent solves a task by building on contact snippets from a teleoperation dataset, without training a model.</p>
-    </header>
-
-    <figure class="plate plate--flat" data-reveal>
+    <figure class="plate" data-reveal>
       <div class="plate__frame">
-        <picture>
-          <source type="image/webp" srcset="assets/fig/fig2-1400.webp 1400w, assets/fig/fig2-2800.webp 2800w" sizes="(min-width: 1400px) 1240px, 90vw" />
-          <img src="assets/fig/fig2-1400.jpg" width="2800" height="1286" alt="Method figure of the paper in three panels. A: contact snippet extraction, with demonstrations, contact-based segmentation from the fingertip force, and the snippet graph. B: visual and tactile adaptation. C: agentic composition, with the task program of the eight-stage salt task and the retrieval, coding, memory and recovery functions of the agent." loading="lazy" decoding="async" />
-        </picture>
-        <button class="plate__zoom" type="button" data-zoom="assets/fig/fig2-2800.webp" aria-label="Enlarge figure 2"></button>
+        <a class="plate__zoom" href="assets/fig/fig2-2800.webp" data-zoom aria-label="Enlarge figure 2">
+          <img src="assets/fig/fig2-1400.webp" srcset="assets/fig/fig2-1400.webp 1400w, assets/fig/fig2-2800.webp 2800w" sizes="(min-width: 1336px) 1160px, 88vw" width="2800" height="1286" loading="lazy" decoding="async"
+               alt="Overview of DaP in three panels. A: contact snippet extraction, with demonstrations, contact-based segmentation from the fingertip force, and the snippet graph. B: visual and tactile adaptation. C: agentic composition, with the task program of the eight-stage salt task and the retrieval, coding, memory, and recovery functions of the agent." />
+        </a>
       </div>
-      <figcaption class="plate__cap"><b>Fig. 2</b><span>Overview of DaP.</span></figcaption>
+      <figcaption class="plate__cap"><b>Figure 2.</b> Overview of DaP.</figcaption>
     </figure>
 
     <ol class="steps">
       <li class="step" data-reveal>
-        <p class="step__top"><b>A</b>Offline</p>
-        <h3 class="step__title">Contact snippet extraction</h3>
-        <p class="step__text">Each demonstration is segmented at contact changes, located from the fingertip forces. Snippets with compatible hand states are linked into a graph.</p>
+        <span class="step__num" aria-hidden="true">A</span>
+        <div class="step__text">
+          <h3 class="step__title">Contact snippet extraction</h3>
+          <p class="step__when">Offline</p>
+          <p class="step__body">Each demonstration is segmented at contact changes, which are located from the fingertip forces. A snippet pairs a motion segment with its initial and final hand states, and snippets with compatible hand states are linked into a graph.</p>
+        </div>
+        <div class="eqn">
+          <div data-katex-display="\mathbf{p}_i=\big(\boldsymbol{\tau}_i,\;h_i^{\mathrm{in}},\;h_i^{\mathrm{out}}\big)"><span class="eqn__raw">p_i = (τ_i, h_i^in, h_i^out)</span></div>
+          <div data-katex-display="\mathcal{E}=\bigcup_{a\in\{\mathrm{L},\mathrm{R}\}}\big\{(\mathbf{p}_i,\mathbf{p}_j)\in\mathcal{P}_a\times\mathcal{P}_a\,:\,h_i^{\mathrm{out}}\sim h_j^{\mathrm{in}}\big\}"><span class="eqn__raw">E = ∪_a { (p_i, p_j) ∈ P_a × P_a : h_i^out ∼ h_j^in }</span></div>
+        </div>
       </li>
-      <li class="step" data-reveal style="--d: 80ms">
-        <p class="step__top"><b>B</b>Online</p>
-        <h3 class="step__title">Visual and tactile adaptation</h3>
-        <p class="step__text">Stereo vision fits a simple shape to the new object and places the snippet on it. Each finger then scales its demonstrated closing until every fingertip presses with at least a minimum force.</p>
+      <li class="step" data-reveal>
+        <span class="step__num" aria-hidden="true">B</span>
+        <div class="step__text">
+          <h3 class="step__title">Visual and tactile adaptation</h3>
+          <p class="step__when">Online, for each snippet</p>
+          <p class="step__body">Stereo vision fits a simple shape to the new object, and the agent decides where on it the contact is placed. Each finger then scales its demonstrated closing until every fingertip presses with at least a minimum force.</p>
+        </div>
+        <div class="eqn">
+          <div data-katex-display="{}^{\mathrm{b}}_{\mathrm{w}}\mathbf{T}^{\mathrm{cmd}}(t)={}^{\mathrm{b}}_{\mathrm{o}}\mathbf{T}\;{}^{\mathrm{o}}_{\mathrm{c}}\mathbf{T}\;{}^{\mathrm{c}}_{\mathrm{w}}\mathbf{T}(t)"><span class="eqn__raw">T_bw^cmd(t) = T_bo T_oc T_cw(t)</span></div>
+          <div data-katex-display="\mathbf{q}^{\mathrm{cmd}}_k(t)=\mathbf{q}^{\mathrm{in}}_k+\alpha_k\big(\mathbf{q}_k(t)-\mathbf{q}^{\mathrm{in}}_k\big)"><span class="eqn__raw">q_k^cmd(t) = q_k^in + α_k (q_k(t) − q_k^in)</span></div>
+        </div>
       </li>
-      <li class="step" data-reveal style="--d: 160ms">
-        <p class="step__top"><b>C</b>Online</p>
-        <h3 class="step__title">Agentic composition</h3>
-        <p class="step__text">The coding agent selects a path in the graph for each hand, retrieves a snippet for every node, and writes the motions that the dataset lacks, such as stirring.</p>
+      <li class="step" data-reveal>
+        <span class="step__num" aria-hidden="true">C</span>
+        <div class="step__text">
+          <h3 class="step__title">Agentic composition</h3>
+          <p class="step__when">Online, for each instruction</p>
+          <p class="step__body">From the instruction and images of the scene, the coding agent selects a path in the graph for each hand. Its task program executes this path and adds the motions that the dataset lacks, such as stirring.</p>
+        </div>
+        <dl class="terms">
+          <div><dt>Retrieval</dt><dd>A snippet for each node of the path</dd></div>
+          <div><dt>Coding</dt><dd>The motions that no snippet covers</dd></div>
+          <div><dt>Recovery</dt><dd>A failed call is revised and resumed</dd></div>
+          <div><dt>Memory</dt><dd>Successful snippets, stored by object</dd></div>
+        </dl>
       </li>
     </ol>
 
-    <div class="frame-row">
-      <figure class="plate plate--flat" data-reveal>
-        <div class="plate__frame">
-          <picture>
-            <source type="image/webp" srcset="assets/fig/fig3-800.webp 800w, assets/fig/fig3-1600.webp 1600w" sizes="(min-width: 960px) 640px, 90vw" />
-            <img src="assets/fig/fig3-800.jpg" width="1600" height="775" alt="Contact frame figure of the paper. A: a hand grasps a can, with the base frame, the object frame at the object center, the contact frame at the centroid of the fingertips in contact, and the wrist frame. B: the contact placement on the object, set by the agent, shown at two heights." loading="lazy" decoding="async" />
-          </picture>
-          <button class="plate__zoom" type="button" data-zoom="assets/fig/fig3-1600.webp" aria-label="Enlarge figure 3"></button>
-        </div>
-        <figcaption class="plate__cap"><b>Fig. 3</b><span>Contact frame <i>(A)</i> and contact placement <i>(B)</i>.</span></figcaption>
-      </figure>
-      <div class="frame-row__text" data-reveal style="--d: 100ms">
-        <h3 class="h3">A snippet is stored <em>relative to its contact</em></h3>
-        <p class="lead">DaP expresses the wrist motion of each snippet in a contact frame at the centroid of the fingertips in contact. On a new object, the agent decides where the contact is placed, such as at a cap rim.</p>
-        <p class="formula"><img src="assets/fig/eq-wrist.svg" width="240" height="30" alt="The commanded wrist pose in the base frame, at time t, equals the object pose in the base frame, times the contact placement in the object frame, times the wrist pose of the snippet in the contact frame at time t." /></p>
+    <figure class="plate plate--split" data-reveal>
+      <div class="plate__frame">
+        <a class="plate__zoom" href="assets/fig/fig3-1600.webp" data-zoom aria-label="Enlarge figure 3">
+          <img src="assets/fig/fig3-800.webp" srcset="assets/fig/fig3-800.webp 800w, assets/fig/fig3-1600.webp 1600w" sizes="(min-width: 1180px) 660px, 88vw" width="1600" height="775" loading="lazy" decoding="async"
+               alt="A: a hand grasps a can, with the base frame, the object frame at the object center, the contact frame at the centroid of the fingertips in contact, and the wrist frame. B: the contact placement on the object, shown at two heights." />
+        </a>
       </div>
+      <figcaption class="plate__cap"><b>Figure 3.</b> The wrist motion of a snippet is stored in a contact frame <span data-katex="\mathrm{c}">c</span> at the centroid of the fingertips in contact. On a new object <span data-katex="\mathrm{o}">o</span>, the agent sets the contact placement <span data-katex="{}^{\mathrm{o}}_{\mathrm{c}}\mathbf{T}">T_oc</span>, for example at a cap rim.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================== EXPERIMENTS ============================== -->
+<section id="experiments" class="section" data-spy-section>
+  <div class="container">
+    <header class="sec-head" data-reveal>
+      <h2 class="section-title">Real-Robot Experiments</h2>
+      <p class="section-lead">The robot is a Sharpa North with two 22-DoF SharpaWave hands and a tactile sensor on each fingertip. The dataset, SharpaDex v1.0, was recorded on another robot of the same model, with a different table, background, lighting, mounting, and camera placement.</p>
+    </header>
+
+    <!-- unseen objects and scenes -->
+    <div class="block">
+      <header class="sub-head" data-reveal>
+        <h3 class="sub-title">Unseen objects and scenes</h3>
+        <p class="sub-lead">Snippets from the dataset task “Unscrew bottle cap” transfer to three bottles that the dataset does not contain. Pick and place under flashing colored light uses snippets from three further tasks.</p>
+      </header>
+
+      <div class="takes">
+        <figure class="take" data-reveal>
+          <div class="vid" data-video>
+            <video muted loop playsinline preload="none" poster="assets/poster/bottle-1.jpg" data-src="assets/video/bottle-1.mp4" aria-label="Real robot. DaP unscrews the cap of bottle 1."></video>
+            <span class="vbadge">16×</span>
+          </div>
+          <figcaption class="take__cap"><span class="take__name">Cap unscrewing</span><span class="take__score">9 of 10 trials</span><span class="take__note">Bottle 1</span></figcaption>
+        </figure>
+        <figure class="take" data-reveal style="--reveal-delay: 90ms">
+          <div class="vid" data-video>
+            <video muted loop playsinline preload="none" poster="assets/poster/bottle-2.jpg" data-src="assets/video/bottle-2.mp4" aria-label="Real robot. DaP unscrews the cap of bottle 2."></video>
+            <span class="vbadge">8×</span>
+          </div>
+          <figcaption class="take__cap"><span class="take__name">Cap unscrewing</span><span class="take__score">4 of 10 trials</span><span class="take__note">Bottle 2, glass with a narrow neck</span></figcaption>
+        </figure>
+        <figure class="take" data-reveal>
+          <div class="vid" data-video>
+            <video muted loop playsinline preload="none" poster="assets/poster/bottle-3.jpg" data-src="assets/video/bottle-3.mp4" aria-label="Real robot. DaP unscrews the cap of bottle 3."></video>
+            <span class="vbadge">16×</span>
+          </div>
+          <figcaption class="take__cap"><span class="take__name">Cap unscrewing</span><span class="take__score">9 of 10 trials</span><span class="take__note">Bottle 3</span></figcaption>
+        </figure>
+        <figure class="take" data-reveal style="--reveal-delay: 90ms">
+          <div class="vid" data-video>
+            <video muted loop playsinline preload="none" poster="assets/poster/pick-place.jpg" data-src="assets/video/pick-place.mp4" aria-label="Real robot. DaP moves an apple from a box to a plate and places a block in the box, under flashing colored light."></video>
+            <span class="vbadge">5×</span>
+          </div>
+          <figcaption class="take__cap"><span class="take__name">Pick and place</span><span class="take__score">10 of 10 trials</span><span class="take__note">An apple and a block, under flashing colored light</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="sources" data-reveal>
+        <p class="sources__label">The four source tasks in SharpaDex, at real speed</p>
+        <ul class="sources__list">
+          <li class="src">
+            <div class="vid vid--thumb" data-video><video muted loop playsinline preload="none" poster="assets/poster/src-unscrew.jpg" data-src="assets/video/src-unscrew.mp4" aria-label="Teleoperated demonstration of the dataset task Unscrew bottle cap."></video></div>
+            <span class="src__name">Unscrew bottle cap</span>
+          </li>
+          <li class="src">
+            <div class="vid vid--thumb" data-video><video muted loop playsinline preload="none" poster="assets/poster/src-fruit.jpg" data-src="assets/video/src-fruit.mp4" aria-label="Teleoperated demonstration of the dataset task Place fruits in basket."></video></div>
+            <span class="src__name">Place fruits in basket</span>
+          </li>
+          <li class="src">
+            <div class="vid vid--thumb" data-video><video muted loop playsinline preload="none" poster="assets/poster/src-blocks.jpg" data-src="assets/video/src-blocks.mp4" aria-label="Teleoperated demonstration of the dataset task Reposition and stack blocks."></video></div>
+            <span class="src__name">Reposition and stack blocks</span>
+          </li>
+          <li class="src">
+            <div class="vid vid--thumb" data-video><video muted loop playsinline preload="none" poster="assets/poster/src-ball.jpg" data-src="assets/video/src-ball.mp4" aria-label="Teleoperated demonstration of the dataset task Place ball in box."></video></div>
+            <span class="src__name">Place ball in box</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- new long-horizon task -->
+    <div class="block" id="salt">
+      <header class="sub-head" data-reveal>
+        <h3 class="sub-title">New long-horizon task</h3>
+        <p class="sub-lead">The salt task has eight stages and is absent from the dataset. Snippets from two dataset tasks supply the spoon handling and the towel wiping, and the agent writes the stirring, the hand separation, and the spoon return.</p>
+      </header>
+
+      <figure class="reel" data-reveal>
+        <div class="vid vid--wide" data-video id="salt-video">
+          <video muted loop playsinline preload="none" poster="assets/poster/salt.jpg" data-src="assets/video/salt.mp4" aria-label="Real robot. DaP performs the eight-stage salt task."></video>
+          <span class="vbadge">8×</span>
+        </div>
+        <ol class="stages" data-stages="salt-video" data-bounds="0,31,68,89,118,138,169,181,201.24" aria-label="The eight stages of the salt task">
+          <li><button class="stage stage--a" type="button"><span class="stage__bar"><i></i></span><span class="stage__n">1</span><span class="stage__name">Grasp spoon</span></button></li>
+          <li><button class="stage stage--a" type="button"><span class="stage__bar"><i></i></span><span class="stage__n">2</span><span class="stage__name">Scoop</span></button></li>
+          <li><button class="stage stage--a" type="button"><span class="stage__bar"><i></i></span><span class="stage__n">3</span><span class="stage__name">Pour</span></button></li>
+          <li><button class="stage stage--code" type="button"><span class="stage__bar"><i></i></span><span class="stage__n">4</span><span class="stage__name">Stir</span></button></li>
+          <li><button class="stage stage--b" type="button"><span class="stage__bar"><i></i></span><span class="stage__n">5</span><span class="stage__name">Grasp towel</span></button></li>
+          <li><button class="stage stage--b" type="button"><span class="stage__bar"><i></i></span><span class="stage__n">6</span><span class="stage__name">Wipe</span></button></li>
+          <li><button class="stage stage--code" type="button"><span class="stage__bar"><i></i></span><span class="stage__n">7</span><span class="stage__name">Separate</span></button></li>
+          <li><button class="stage stage--code" type="button"><span class="stage__bar"><i></i></span><span class="stage__n">8</span><span class="stage__name">Return</span></button></li>
+        </ol>
+        <figcaption class="take__cap"><span class="take__name">Salt task</span><span class="take__score">8 of 10 trials</span><span class="take__note">A trial succeeds only if the robot completes all eight stages.</span></figcaption>
+      </figure>
+
+      <div class="sources" data-reveal>
+        <p class="sources__label">Where the stages come from</p>
+        <ul class="sources__list">
+          <li class="src">
+            <div class="vid vid--thumb" data-video><video muted loop playsinline preload="none" poster="assets/poster/src-salt.jpg" data-src="assets/video/src-salt.mp4" aria-label="Teleoperated demonstration of the dataset task Transfer salt between cups with spoon."></video></div>
+            <span class="src__name"><i class="dot dot--a" aria-hidden="true"></i>Transfer salt between cups with spoon</span>
+            <span class="src__note">Stages 1 to 3, from SharpaDex</span>
+          </li>
+          <li class="src">
+            <div class="vid vid--thumb" data-video><video muted loop playsinline preload="none" poster="assets/poster/src-knife.jpg" data-src="assets/video/src-knife.mp4" aria-label="Teleoperated demonstration of the dataset task Clean knife with cloth."></video></div>
+            <span class="src__name"><i class="dot dot--b" aria-hidden="true"></i>Clean knife with cloth</span>
+            <span class="src__note">Stages 5 and 6, from SharpaDex</span>
+          </li>
+          <li class="src src--code">
+            <ol class="codebox" aria-label="Stages written by the coding agent">
+              <li><b>4</b>Stir</li>
+              <li><b>7</b>Separate</li>
+              <li><b>8</b>Return</li>
+            </ol>
+            <span class="src__name"><i class="dot dot--code" aria-hidden="true"></i>Code written by the agent</span>
+            <span class="src__note">Stages 4, 7, and 8</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- comparison with baselines -->
+    <div class="block" id="baselines">
+      <header class="sub-head" data-reveal>
+        <h3 class="sub-title">Comparison with baselines</h3>
+        <p class="sub-lead"><span class="pi" data-katex="\pi_{0.5}">π<sub>0.5</sub></span> is a VLA model, fine-tuned on all 59 SharpaDex tasks. RAX is a coding agent that writes all control code, including the finger motion, without demonstrations. RAX and DaP share the language model and the robot interface.</p>
+      </header>
+
+      <figure class="chart" data-chart="real" data-reveal>
+        <div class="chart__head">
+          <div>
+            <h4 class="chart__title">Success rate on the real robot</h4>
+            <p class="chart__sub">10 trials per method and test case, on the same tasks, objects, and scenes.</p>
+          </div>
+          <div class="seg" role="group" aria-label="View">
+            <button class="seg__btn" type="button" data-chart-view="plot" aria-pressed="true">Chart</button>
+            <button class="seg__btn" type="button" data-chart-view="table" aria-pressed="false">Table</button>
+          </div>
+        </div>
+        <div class="legend" data-chart-legend></div>
+        <div class="chart__plot" data-chart-plot></div>
+        <div class="chart__table tbl-wrap" data-chart-table hidden></div>
+        <noscript>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th scope="col">Success rate (%)</th><th scope="col">Bottle 1</th><th scope="col">Bottle 2</th><th scope="col">Bottle 3</th><th scope="col">Pick and place</th><th scope="col">Salt task</th><th scope="col">All 50 trials</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">π<sub>0.5</sub></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                <tr><th scope="row">RAX</th><td>0</td><td>0</td><td>0</td><td>90</td><td>0</td><td>18</td></tr>
+                <tr class="is-ours"><th scope="row">DaP</th><td>90</td><td>40</td><td>90</td><td>100</td><td>80</td><td>80</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </noscript>
+      </figure>
     </div>
   </div>
 </section>
 
-<!-- ================================================================ CITE -->
-<section id="cite" class="section section--cite" data-section>
-  <div class="wrap">
-    <header class="head" data-reveal>
-      <p class="label"><b>§ 04</b>Cite</p>
-      <h2 class="h2">BibTeX</h2>
+<!-- ============================== DATA ENGINE ============================== -->
+<section id="engine" class="section section--band" data-spy-section>
+  <div class="container">
+    <header class="sec-head" data-reveal>
+      <h2 class="section-title">Data Engine</h2>
+      <p class="section-lead">DaP places an apple and a lemon in two bowls at different heights, a task that the dataset does not contain, and saves 50 verified executions as demonstrations. <span class="pi" data-katex="\pi_{0.5}">π<sub>0.5</sub></span> is fine-tuned on these demonstrations and then performs the same task.</p>
     </header>
-    <div class="bib" data-reveal>
-      <button class="bib__copy" type="button" data-copy="#bibtex">Copy</button>
-<pre id="bibtex">@misc{li2026dataset,
-  title  = {Dataset as Policy: Generalizing Dexterity through Agentic Composition},
-  author = {Li, Jingliang and Zhu, Daoyuan and Jia, Jindou and Dong, Jiahua and
-            An, Tuo and Hu, Yuxuan and Gao, Yuman and Yang, Jianfei},
+
+    <div class="tasks">
+      <figure class="take" data-reveal>
+        <div class="vid vid--32" data-video>
+          <video muted loop playsinline preload="none" poster="assets/poster/fruit-dap.jpg" data-src="assets/video/fruit-dap.mp4" aria-label="Real robot. DaP places an apple and a lemon in two bowls."></video>
+          <span class="vbadge">4×</span>
+        </div>
+        <figcaption class="take__cap"><span class="take__name">DaP</span><span class="take__score">10 of 10 trials</span><span class="take__note">50 verified executions are saved in the format of the dataset</span></figcaption>
+      </figure>
+      <figure class="take" data-reveal style="--reveal-delay: 90ms">
+        <div class="vid vid--32" data-video>
+          <video muted loop playsinline preload="none" poster="assets/poster/fruit-pi05.jpg" data-src="assets/video/fruit-pi05.mp4" aria-label="Real robot. The fine-tuned VLA model places an apple and a lemon in two bowls."></video>
+          <span class="vbadge">4×</span>
+        </div>
+        <figcaption class="take__cap"><span class="take__name"><span class="pi" data-katex="\pi_{0.5}">π<sub>0.5</sub></span> after fine-tuning</span><span class="take__score">9 of 10 trials</span><span class="take__note">Trained on the 50 executions, without teleoperation</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CITE ============================== -->
+<section id="cite" class="section" data-spy-section>
+  <div class="container">
+    <header class="sec-head sec-head--text" data-reveal>
+      <h2 class="section-title">BibTeX</h2>
+      <div class="bib">
+        <button class="bib__copy" type="button" data-copy="#bibtex-source" aria-label="Copy BibTeX to clipboard">Copy</button>
+<pre id="bibtex-source">@misc{li2026dataset,
+  title  = {Dataset as Policy: Generalizing Dexterity
+            through Agentic Composition},
+  author = {Li, Jingliang and Zhu, Daoyuan and
+            Jia, Jindou and Dong, Jiahua and
+            An, Tuo and Hu, Yuxuan and
+            Gao, Yuman and Yang, Jianfei},
   year   = {2026},
   note   = {Preprint}
 }</pre>
-    </div>
+      </div>
+    </header>
   </div>
 </section>
 
-</main>
-
-<div class="colophon">
-  <div class="wrap colophon__row">
-    <div class="colophon__logos">
-      <img class="logo-sharpa" src="assets/img/sharpa.png" width="485" height="96" alt="Sharpa" loading="lazy" />
-      <img class="logo-ntu" src="assets/img/ntu.png" width="513" height="184" alt="Nanyang Technological University" loading="lazy" />
+<footer class="footer">
+  <div class="container footer__row">
+    <div class="footer__brand">
+      <a href="https://www.sharpa.com/" target="_blank" rel="noopener" aria-label="Sharpa"><img class="footer__logo footer__logo--sharpa" src="assets/img/sharpa.svg" alt="Sharpa" width="103" height="21" loading="lazy" /></a>
+      <span class="footer__sep" aria-hidden="true"></span>
+      <a href="https://marslab.tech/" target="_blank" rel="noopener" aria-label="MARS Lab, Nanyang Technological University"><img class="footer__logo" src="assets/img/marslab.png" alt="MARS Lab, Nanyang Technological University" width="81" height="34" loading="lazy" /></a>
     </div>
-    <p class="colophon__copy">© 2026 The authors</p>
-  </div>
-</div>
-</div>
-
-<!-- ================================================================ CLOSE -->
-<!-- The closing screen lies under the sheet; the last scroll uncovers it. -->
-<footer class="outro" data-outro>
-  <div class="outro__frame">
-    <div class="outro__in">
-      <p class="outro__title" aria-hidden="true"><span class="mask"><span class="mask__in"><b>D</b>ataset <b>a</b>s <b>P</b>olicy</span></span></p>
-      <div class="outro__row">
-        <p class="outro__note">Every robot video is one continuous take, sped up by the factor marked on it. Demonstrations from SharpaDex play at real speed.</p>
-        <nav class="outro__cta" aria-label="Footer">
-          <a class="btn btn--solid" href="assets/paper/DaP.pdf" target="_blank" rel="noopener">
-            <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v5h5M6 3h8l5 5v13H6V3z"/></svg>
-            Paper
-          </a>
-          <a class="btn btn--glass" href="https://huggingface.co/datasets/Sharpa-Robotics/SharpaDex-v1.0" target="_blank" rel="noopener" title="SharpaDex v1.0 on Hugging Face">
-            <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
-            Dataset
-          </a>
-          <a class="btn btn--glass" href="#top">
-            <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
-            Top
-          </a>
-        </nav>
-      </div>
-    </div>
+    <p class="footer__legal">Every robot video is one continuous take, sped up by the factor marked on it. The demonstrations from SharpaDex play at real speed. © 2026 The authors.</p>
+    <a class="footer__top" href="#top">Top ↑</a>
   </div>
 </footer>
 
-<div class="lightbox" data-lightbox role="dialog" aria-label="Enlarged figure" aria-hidden="true"></div>
+<div class="tip" data-tip role="status" aria-hidden="true"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha256-spWPFC+DLw1eVHze935vrfzha+pgmC/Iu/UDlaJDnfg=" crossorigin="anonymous" defer></script>
-<script src="scripts/site.js?v=3" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoBPJpTUs74ddyc4bFZSM1TVlQDA60VBbJS0oA934VSz82sBx1X7kSx2ATBDIyd" crossorigin="anonymous" defer></script>
+<script src="scripts/site.js?v=4" defer></script>
 </body>
 </html>

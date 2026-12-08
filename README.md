@@ -3,7 +3,7 @@
 The page of the paper *Dataset as Policy: Generalizing Dexterity through Agentic Composition*:
 <https://jingliangli.com/DaP/>
 
-It is a static site in `docs/` (one HTML file, one style sheet, one script, no build step), served by GitHub Pages
+It is a static site in `docs/` (one HTML file, two style sheets, one script, no build step), served by GitHub Pages
 from the `docs/` folder of the `main` branch.
 
 ## Preview
@@ -15,21 +15,32 @@ show every part without motion, for example for a screenshot.
 
 ## How the page is built
 
-A white sheet lies between framed dark screens. The first screen (five robot runs) holds still while the sheet slides
-over it; the long task has its own dark screen in the middle; the sheet's last scroll uncovers the closing screen.
+A white page set like a printed paper: a centred title page (logos, the name, the title, the authors with their
+marks), a mosaic of four robot runs, then Abstract, Method, Real-Robot Experiments, Data Engine and BibTeX.
+The sections alternate between white and a pale band.
 
-- `docs/index.html`: all text. Numbers appear once in the results and once in the table of baselines: change both.
-- `docs/styles/site.css`: the tokens at the top set colours, type sizes and spacing.
-- `docs/scripts/site.js`: no dependencies. Fonts come from Google Fonts, and damped scrolling from Lenis on jsDelivr
-  (pinned by version and by an integrity hash); the page works without either.
+- `docs/index.html`: all text. The success counts appear under the clips, in `CHARTS` at the top of the chart code
+  in `docs/scripts/site.js`, and in the `<noscript>` table: change all three.
+- `docs/styles/tokens.css`: colours, typefaces, sizes. Lengths are in rem; 1rem is 16px up to a 1440px window and
+  grows to 22px on very wide ones, so the layout keeps its proportions there.
+- `docs/styles/site.css`: layout and components.
+- `docs/scripts/site.js`: videos that play in view, the stage bar of the salt task (its boundaries are the
+  `data-bounds` of the list, in seconds of the recording), the chart, the figure lightbox.
+- Type: Marcellus (name, headings), ET Book (text and every numeral), Instrument Sans (navigation, buttons), served
+  from `docs/assets/fonts`. No italic; mathematics is set by KaTeX.
+- From the jsDelivr CDN, pinned by version and by an integrity hash: KaTeX 0.16.10 (equations) and Lenis 1.1.13
+  (damped scrolling). Without them the page shows the equations as plain text and scrolls natively.
 
 ## Where things come from
 
 | Part | Source |
 | --- | --- |
 | Text, numbers, figure captions | the paper |
-| `docs/assets/fig/` | Figs. 1 to 3 of the paper, rendered from its PDF; `eq-wrist.svg` is its equation, typeset by LaTeX |
-| Table of baselines | the paper's table of trials, written into `docs/index.html` |
+| `docs/assets/fig/` | Figs. 1 to 3 of the paper, rendered from its PDF |
+| Equations | Sec. III of the paper, written as TeX in `docs/index.html` |
+| Chart of success rates | the paper's counts of successful trials, in `docs/scripts/site.js` |
+| `docs/assets/fonts/` | Marcellus and Instrument Sans (SIL Open Font License), ET Book (MIT, see the licence file) |
+| `docs/assets/img/sharpa.svg`, `marslab.png` | the logos of the two affiliations |
 | `docs/assets/video/` | cut by `tools/encode.sh` (the crop, the range and the speed of every clip are in its table) |
 | `docs/assets/paper/DaP.pdf` | the arXiv build of the paper |
 

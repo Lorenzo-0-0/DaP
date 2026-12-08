@@ -1,478 +1,334 @@
-/* Dataset as Policy (DaP), project page.
-   The page works without any library. If Lenis (damped scrolling, loaded from a CDN) is present, it is used.
-   Parts: entrance, statement, wall of the first screen, closing screen, scroll state, reveal, counted
-   numbers, video tiles, stage bar, figure lightbox, BibTeX copy, damped scrolling. */
-(function () {
+/* DaP project page — behaviour
+   smooth scroll · nav, section spy · reveal · videos in view · stages of the long task · equations ·
+   success chart · figure lightbox · BibTeX copy
+   The page works without the two libraries from the CDN (Lenis for damped scrolling, KaTeX for the equations). */
+(() => {
   'use strict';
 
-  var doc = document.documentElement;
-  var isStatic = doc.classList.contains('is-static');
-  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var hasIO = 'IntersectionObserver' in window;
-  var lenis = null;
+  const root = document.documentElement;
+  const isStatic = root.classList.contains('is-static');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = isStatic || reduce;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs = {}, parent) => {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  };
 
-  function $(sel, root) { return (root || document).querySelector(sel); }
-  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
-  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  /* the title page arrives once the first frame has been laid out */
+  if (still) root.classList.add('is-ready');
+  else requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-ready')));
 
-  /* Start a video and report when the browser refuses to (autoplay switched off, low power mode). */
-  function tryPlay(video, onBlocked) {
-    var p;
-    try { p = video.play(); } catch (e) { p = null; }
-    if (p && typeof p.catch === 'function') {
-      p.catch(function (err) { if (err && err.name === 'NotAllowedError' && onBlocked) onBlocked(); });
-    }
+  /* ---------------------------------------------------------------- smooth scroll */
+  let lenis = null;
+  const nav = $('.nav');
+  const navH = () => (nav ? nav.offsetHeight : 64);
+  function initLenis() {
+    if (still || typeof Lenis === 'undefined' || !matchMedia('(pointer: fine)').matches) return;
+    lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true });
+    const tick = t => { lenis.raf(t); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
   }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute('href').slice(1);
+    const el = id === 'top' ? document.body : document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    const y = id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY - navH() + 1;
+    if (lenis) lenis.scrollTo(y, { duration: 1.15, easing: t => 1 - Math.pow(1 - t, 3) });
+    else scrollTo({ top: y, behavior: still ? 'auto' : 'smooth' });
+    history.replaceState(null, '', id === 'top' ? location.pathname + location.search : '#' + id);
+  });
 
-  /* ------------------------------------------------------------------------ entrance */
-  /* The first screen comes in once the display font is there, so the title does not change shape on the way. */
-  (function () {
-    var done = false;
-    var go = function () { if (!done) { done = true; doc.classList.add('is-ready'); } };
-    if (isStatic || !document.fonts || !document.fonts.ready) { go(); return; }
-    document.fonts.ready.then(go, go);
-    window.setTimeout(go, 900);
-  })();
-
-  /* ----------------------------------------------------------------------- statement */
-  /* The words of the statement turn from grey to ink as the reader scrolls through it. */
-  var scrub = $('[data-scrub]');
-  var words = [];
-  var lit = 0;
-  if (scrub && !isStatic && !reduce) {
-    var walker = document.createTreeWalker(scrub, NodeFilter.SHOW_TEXT, null);
-    var textNodes = [];
-    while (walker.nextNode()) textNodes.push(walker.currentNode);
-    textNodes.forEach(function (node) {
-      var frag = document.createDocumentFragment();
-      node.nodeValue.split(/(\s+)/).forEach(function (part) {
-        if (!part) return;
-        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
-        var w = document.createElement('span');
-        w.className = 'w';
-        w.textContent = part;
-        frag.appendChild(w);
-        words.push(w);
-      });
-      node.parentNode.replaceChild(frag, node);
-    });
-    scrub.classList.add('scrub-on');
-  }
-  function paintStatement() {
-    if (!words.length) return;
-    var r = scrub.getBoundingClientRect();
-    var vh = window.innerHeight;
-    var from = vh * 0.84;                  /* the first word turns when the top of the block is here */
-    var to = vh * 0.46;                    /* the last one when its bottom is here */
-    var p = clamp((from - r.top) / (r.height + from - to), 0, 1);
-    var n = Math.round(p * words.length);
-    if (n === lit) return;
-    for (var i = Math.min(n, lit); i < Math.max(n, lit); i++) words[i].classList.toggle('is-lit', i < n);
-    lit = n;
-  }
-
-  /* ------------------------------------------------------ wall of the first screen */
-  /* The wall plays while it can be seen and rests once the sheet has covered it. Each clip starts at the
-     moment of its poster picture, so the poster turns into the moving picture without a jump. */
-  var hero = $('.hero');
-  var frame = $('.hero__frame');
-  var wallVideos = $$('[data-wall] video');
-  var wallCovered = false;
-  function syncWall() {
-    var want = !wallCovered && !document.hidden && !reduce;
-    wallVideos.forEach(function (v) {
-      if (!v.offsetParent) return;                         /* a tile that this width does not show */
-      if (want) {
-        if (!v.getAttribute('src')) {
-          var start = parseFloat(v.getAttribute('data-start')) || 0;
-          if (start) {
-            v.addEventListener('loadedmetadata', function () {
-              try { v.currentTime = Math.min(start, Math.max(0, v.duration - 1)); } catch (e) { /* stays at 0 */ }
-            }, { once: true });
-          }
-          v.preload = 'auto';
-          v.src = v.getAttribute('data-src');
-        }
-        tryPlay(v);
-      } else if (!v.paused) {
-        v.pause();
-      }
-    });
-  }
-
-  /* ------------------------------------------------------------------ closing screen */
-  /* The closing screen is pinned under the sheet only when the whole of it fits in the window; otherwise it
-     simply follows the sheet. Its title is set to the full width of the text column. */
-  var sheet = $('[data-sheet]');
-  var outro = $('[data-outro]');
-  var outroFrame = outro ? $('.outro__frame', outro) : null;
-  function fitOutro() {
-    if (!outro) return;
-    var title = $('.outro__title', outro);
-    var inner = title ? $('.mask__in', title) : null;
-    if (inner) {
-      title.style.fontSize = '';
-      var room = title.clientWidth;
-      var size = parseFloat(window.getComputedStyle(title).fontSize) || 0;
-      var width = inner.offsetWidth;
-      if (room && size && width) {
-        /* the last letter carries its negative spacing, so the words may be this much wider than measured */
-        var fitted = size * room / (width + 0.03 * size);
-        title.style.fontSize = clamp(fitted, 30, 260).toFixed(2) + 'px';
-      }
-    }
-    doc.classList.toggle('has-reveal', !isStatic && outro.offsetHeight <= window.innerHeight - 16);
-  }
-  if (outro) {
-    outro.addEventListener('focusin', function (e) {
-      /* a control reached with the keyboard must not stay behind the sheet */
-      var t = e.target;
-      if (!doc.classList.contains('has-reveal') || !t.matches || !t.matches(':focus-visible')) return;
-      var end = doc.scrollHeight - window.innerHeight;
-      if ((window.scrollY || 0) < end - 2) { if (lenis) lenis.scrollTo(end, { immediate: true }); else window.scrollTo(0, end); }
-    });
-    if (isStatic) outro.classList.add('is-in');
-  }
-
-  /* ------------------------------------------------- scroll: progress, nav, section mark */
-  var progress = $('[data-progress]');
-  var nav = $('[data-nav]');
-  var darkScreens = $$('.cinema');           /* the bar turns to dark glass while it lies over one of these */
-  var spyLinks = $$('[data-spy]');
-  var spySections = spyLinks.map(function (a) { return document.getElementById(a.getAttribute('data-spy')); });
-  var scrollQueued = false;
-
+  /* ---------------------------------------------------------------- nav, section spy */
+  const spyLinks = $$('[data-spy-for]');
+  const sections = $$('[data-spy-section]');
+  let ticking = false;
   function onScroll() {
-    scrollQueued = false;
-    var y = window.scrollY || window.pageYOffset || 0;
-    var vh = window.innerHeight;
-    var max = doc.scrollHeight - vh;
-    if (progress) progress.style.width = (max > 0 ? Math.min(1, y / max) * 100 : 0).toFixed(2) + '%';
-
-    var heroH = hero ? hero.offsetHeight : 0;
-    if (frame && heroH && !reduce) frame.style.setProperty('--hp', clamp(y / heroH, 0, 1).toFixed(3));
-    var covered = heroH > 0 && y >= heroH - 1;
-    if (covered !== wallCovered) { wallCovered = covered; syncWall(); }
-
-    var box = sheet ? sheet.getBoundingClientRect() : null;
-    if (nav && box) {
-      var stuck = box.top <= 0.5;
-      var mid = nav.offsetHeight / 2;
-      var overDark = false;
-      for (var d = 0; stuck && d < darkScreens.length; d++) {
-        var dr = darkScreens[d].getBoundingClientRect();
-        if (dr.top <= mid && dr.bottom >= mid) overDark = true;
-      }
-      nav.classList.toggle('is-stuck', stuck);
-      nav.classList.toggle('is-dark', overDark);
-    }
-    if (outro && box) {
-      var shown = clamp((vh - box.bottom) / (outro.offsetHeight || 1), 0, 1);    /* part of the closing screen in view */
-      if (outroFrame && !reduce) outroFrame.style.setProperty('--fp', shown.toFixed(3));
-      if (shown > 0.42) outro.classList.add('is-in');
-    }
-
-    var line = vh * 0.38;
-    var current = -1;
-    for (var i = 0; i < spySections.length; i++) {
-      if (spySections[i] && spySections[i].getBoundingClientRect().top <= line) current = i;
-    }
-    if (max > 0 && y >= max - 2) current = spySections.length - 1;
-    spyLinks.forEach(function (a, k) {
-      var on = k === current;
-      a.classList.toggle('is-active', on);
-      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    ticking = false;
+    const y = scrollY;
+    if (nav) nav.classList.toggle('is-scrolled', y > 12);
+    const probe = y + navH() + innerHeight * 0.28;
+    let cur = '';
+    for (const s of sections) if (s.offsetTop <= probe) cur = s.id;
+    if (y + innerHeight >= document.documentElement.scrollHeight - 4 && sections.length) cur = sections[sections.length - 1].id;
+    spyLinks.forEach(l => {
+      const on = l.dataset.spyFor === cur;
+      l.classList.toggle('is-active', on);
+      if (on) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
     });
-
-    paintStatement();
   }
-  function queueScroll() { if (!scrollQueued) { scrollQueued = true; window.requestAnimationFrame(onScroll); } }
-  window.addEventListener('scroll', queueScroll, { passive: true });
-  window.addEventListener('resize', function () { fitOutro(); queueScroll(); syncWall(); });
-  window.addEventListener('load', function () { fitOutro(); queueScroll(); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitOutro(); queueScroll(); });
-  fitOutro();
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener('resize', onScroll);
   onScroll();
-  syncWall();
 
-  /* -------------------------------------------------------------------------- reveal */
-  var revealEls = $$('[data-reveal]');
-  if (isStatic || reduce || !hasIO) {
-    revealEls.forEach(function (el) { el.classList.add('is-in'); });
-  } else {
-    var revealer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('is-in'); revealer.unobserve(e.target); }
+  /* ---------------------------------------------------------------- reveal */
+  const revealEls = $$('[data-reveal]');
+  if (still || !('IntersectionObserver' in window)) revealEls.forEach(el => el.classList.add('is-in'));
+  else {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in');
+        io.unobserve(en.target);
       });
-    }, { rootMargin: '0px 0px -7% 0px', threshold: 0.06 });
-    revealEls.forEach(function (el) { revealer.observe(el); });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    revealEls.forEach(el => io.observe(el));
   }
 
-  /* ----------------------------------------------------------------- counted numbers */
-  /* A number of the figures row runs up to its value when it comes into view. The value in the page is the
-     final one, so nothing depends on the script. */
-  var counters = $$('[data-count]');
-  if (counters.length && hasIO && !isStatic && !reduce) {
-    var runCount = function (el) {
-      var last = el.textContent;
-      var target = parseFloat(el.getAttribute('data-count'));
-      if (!isFinite(target)) return;
-      var grouped = last.indexOf(',') >= 0;
-      var span = 1100 + Math.min(900, String(Math.round(target)).length * 150);
-      var t0 = 0;
-      var step = function (t) {
-        if (!t0) t0 = t;
-        var k = Math.min(1, (t - t0) / span);
-        var v = Math.round(target * (1 - Math.pow(1 - k, 4)));
-        el.textContent = k < 1 ? (grouped ? v.toLocaleString('en-US') : String(v)) : last;
-        if (k < 1) window.requestAnimationFrame(step);
-      };
-      el.textContent = '0';
-      window.requestAnimationFrame(step);
-    };
-    var counter = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { counter.unobserve(e.target); runCount(e.target); }
-      });
-    }, { rootMargin: '0px 0px -7% 0px', threshold: 0.5 });
-    counters.forEach(function (el) { counter.observe(el); });
+  /* ---------------------------------------------------------------- videos
+     A clip loads its file when it comes near the viewport, plays while it is in view and stops when it leaves.
+     A click, Enter or Space holds it; the next one releases it. A tile of the title page starts at data-start,
+     the moment its poster shows. */
+  const vids = $$('video[data-src]');
+  const holder = v => v.closest('[data-video]') || v.parentElement;
+  const load = v => {
+    if (!v.dataset.src || v.getAttribute('src')) return;
+    const start = parseFloat(v.dataset.start);
+    if (start > 0) v.addEventListener('loadedmetadata', () => { try { v.currentTime = Math.min(start, Math.max(0, v.duration - 0.5)); } catch (e) {} }, { once: true });
+    v.src = v.dataset.src; v.load();
+  };
+  /* is-blocked shows a play mark; it is set only when the browser refuses to start a clip by itself */
+  function play(v, asked) {
+    if (still && !asked) return;          /* with reduced motion a clip starts only when the visitor asks */
+    const p = v.play();
+    if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError' && v.paused) holder(v).classList.add('is-blocked'); });
   }
-
-  /* --------------------------------------------------------------------- video tiles */
-  /* A tile loads its file when it comes near the viewport, plays while it is on screen and stops when it
-     leaves. A click (or Enter / Space) holds it; the next click releases it. */
-  var clips = $$('[data-clip]').map(function (media) {
-    return {
-      media: media,
-      video: $('video', media),
-      bar: $('.clip__bar i', media),
-      loaded: false,
-      inView: false,
-      held: reduce,          /* with reduced motion nothing starts by itself */
-      onTime: null
-    };
+  const wanted = v => v.dataset.inview === '1' && v.dataset.userPaused !== '1';
+  vids.forEach(v => {
+    const h = holder(v);
+    if (v.hasAttribute('data-eager')) load(v);
+    v.addEventListener('playing', () => h.classList.remove('is-blocked'));
+    const toggle = () => { load(v); if (v.paused) { v.dataset.userPaused = ''; play(v, true); } else { v.dataset.userPaused = '1'; v.pause(); } };
+    h.addEventListener('click', toggle);
+    h.tabIndex = 0; h.setAttribute('role', 'button');
+    h.setAttribute('aria-label', 'Play or pause the video. ' + (v.getAttribute('aria-label') || ''));
+    h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
   });
-  var clipOf = function (media) { for (var i = 0; i < clips.length; i++) if (clips[i].media === media) return clips[i]; return null; };
-
-  function loadClip(c) {
-    if (c.loaded || !c.video) return;
-    c.loaded = true;
-    c.video.preload = 'metadata';
-    c.video.src = c.video.getAttribute('data-src');
-  }
-  function syncClip(c) {
-    if (!c.video) return;
-    var want = c.inView && !c.held && !document.hidden;
-    if (want) {
-      loadClip(c);
-      tryPlay(c.video, function () { c.held = true; c.media.classList.add('is-paused'); });
-    } else if (!c.video.paused) {
-      c.video.pause();
-    }
-    c.media.classList.toggle('is-paused', c.held);
-  }
-  function paintClip(c) {
-    var v = c.video;
-    if (!v || !v.duration) return;
-    var f = Math.min(1, v.currentTime / v.duration);
-    if (c.bar) c.bar.style.width = (f * 100).toFixed(2) + '%';
-    if (c.onTime) c.onTime(f);
-  }
-
-  var rafId = 0;
-  function tick() {
-    var running = false;
-    for (var i = 0; i < clips.length; i++) {
-      var v = clips[i].video;
-      if (v && !v.paused && !v.ended) { running = true; paintClip(clips[i]); }
-    }
-    rafId = running ? window.requestAnimationFrame(tick) : 0;
-  }
-  function kick() { if (!rafId) rafId = window.requestAnimationFrame(tick); }
-
-  clips.forEach(function (c) {
-    if (!c.video) return;
-    c.video.addEventListener('playing', kick);
-    c.video.addEventListener('seeked', function () { paintClip(c); });
-    c.media.addEventListener('click', function () {
-      c.held = !c.held;
-      if (!c.held) c.inView = true;
-      syncClip(c);
-    });
-    c.media.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); c.media.click(); }
-    });
-    c.media.classList.toggle('is-paused', c.held);
+  if ('IntersectionObserver' in window) {
+    const near = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { load(en.target); near.unobserve(en.target); } }), { rootMargin: '500px 0px' });
+    const seen = new IntersectionObserver(es => es.forEach(en => {
+      const v = en.target;
+      v.dataset.inview = (en.isIntersecting && en.intersectionRatio >= 0.12) ? '1' : '';
+      if (wanted(v)) { load(v); if (!document.hidden) play(v); }
+      else if (!v.paused) v.pause();
+    }), { threshold: [0, 0.12, 0.6] });
+    vids.forEach(v => { near.observe(v); seen.observe(v); });
+  } else vids.forEach(v => { v.dataset.inview = '1'; load(v); play(v); });
+  /* nothing plays in a hidden tab; on return, and at the visitor's first touch or key, the clips in view start */
+  const resume = () => vids.forEach(v => { if (wanted(v) && v.paused) { load(v); play(v); } });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) vids.forEach(v => { if (!v.paused) v.pause(); });
+    else resume();
   });
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, e => { if (!(e.target.closest && e.target.closest('[data-video]'))) resume(); }, { once: true, passive: true }));
 
-  if (hasIO) {
-    var nearIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var c = clipOf(e.target);
-        if (c) loadClip(c);
-        nearIO.unobserve(e.target);
-      });
-    }, { rootMargin: '700px 0px' });
-    var seenIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        var c = clipOf(e.target);
-        if (!c) return;
-        c.inView = e.isIntersecting && e.intersectionRatio >= 0.3;
-        syncClip(c);
-      });
-    }, { threshold: [0, 0.3, 0.6] });
-    clips.forEach(function (c) { nearIO.observe(c.media); seenIO.observe(c.media); });
-  } else {
-    clips.forEach(function (c) { c.held = true; c.media.classList.add('is-paused'); });
-  }
-
-  document.addEventListener('visibilitychange', function () {
-    clips.forEach(syncClip);
-    syncWall();
-  });
-
-  /* ----------------------------------------------------------------------- stage bar */
-  /* data-bounds holds the stage boundaries in seconds of the recording; the clip is the same take at a
-     constant speed, so each boundary is the same fraction of the clip. */
-  $$('[data-stages]').forEach(function (barEl) {
-    var c = clipOf(document.getElementById(barEl.getAttribute('data-stages')));
-    if (!c) return;
-    var bounds = barEl.getAttribute('data-bounds').split(',').map(Number);
-    var total = bounds[bounds.length - 1];
-    var cut = bounds.map(function (t) { return t / total; });
-    var stages = $$('.stage', barEl);
-    var fills = stages.map(function (s) { return $('.stage__fill', s); });
-
-    function paint(f) {
-      for (var i = 0; i < stages.length; i++) {
-        var a = cut[i], z = cut[i + 1];
-        var active = f >= a && f < z;
-        var done = f >= z;
-        stages[i].classList.toggle('is-active', active);
-        stages[i].classList.toggle('is-done', done);
-        if (active) stages[i].setAttribute('aria-current', 'step'); else stages[i].removeAttribute('aria-current');
+  /* ---------------------------------------------------------------- the long task: eight stages in step with the video
+     data-bounds holds the stage boundaries in seconds of the recording. The clip is the same take at a constant
+     speed, so each boundary is the same fraction of the clip. A click on a stage jumps to its start. */
+  $$('[data-stages]').forEach(list => {
+    const box = document.getElementById(list.dataset.stages);
+    const v = box ? $('video', box) : null;
+    if (!v) return;
+    const bounds = list.dataset.bounds.split(',').map(Number);
+    const total = bounds[bounds.length - 1];
+    const cut = bounds.map(t => t / total);
+    const stages = $$('.stage', list);
+    const fills = stages.map(s => $('.stage__bar i', s));
+    const paint = f => {
+      stages.forEach((s, i) => {
+        const a = cut[i], z = cut[i + 1], active = f >= a && f < z, done = f >= z;
+        s.classList.toggle('is-active', active);
+        s.classList.toggle('is-done', done);
+        if (active) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current');
         if (fills[i]) fills[i].style.width = (done ? 100 : active ? (f - a) / (z - a) * 100 : 0).toFixed(2) + '%';
-      }
-    }
-    c.onTime = paint;
-
-    stages.forEach(function (s, i) {
-      var name = $('.stage__name', s);
+      });
+    };
+    let raf = 0;
+    const frame = () => {
+      if (v.duration) paint(clamp(v.currentTime / v.duration, 0, 1));
+      raf = (!v.paused && !v.ended) ? requestAnimationFrame(frame) : 0;
+    };
+    v.addEventListener('playing', () => { if (!raf) raf = requestAnimationFrame(frame); });
+    v.addEventListener('seeked', () => { if (v.duration) paint(clamp(v.currentTime / v.duration, 0, 1)); });
+    stages.forEach((s, i) => {
+      const name = $('.stage__name', s);
       s.setAttribute('aria-label', 'Stage ' + (i + 1) + (name ? ', ' + name.textContent : '') + '. Jump to this stage of the video');
-      s.addEventListener('click', function () {
-        var v = c.video;
-        loadClip(c);
-        var go = function () {
+      s.addEventListener('click', () => {
+        load(v);
+        const go = () => {
           v.currentTime = Math.min(Math.max(0, v.duration - 0.05), cut[i] * v.duration + 0.03);
           paint(cut[i] + 1e-6);
-          c.held = false; c.inView = true;
-          syncClip(c);
+          v.dataset.userPaused = '';
+          play(v, true);
         };
         if (v.readyState >= 1 && v.duration) go();
-        else { v.addEventListener('loadedmetadata', go, { once: true }); v.preload = 'auto'; v.load(); }
+        else { v.addEventListener('loadedmetadata', go, { once: true }); v.preload = 'auto'; }
       });
     });
+    if (isStatic) paint(cut[3] + 0.4 * (cut[4] - cut[3]));
   });
 
-  /* ------------------------------------------------------------------ figure lightbox */
-  var box = $('[data-lightbox]');
-  if (box) {
-    var boxImg = null;                 // made on the first opening: an img without a source is not valid markup
-    var opener = null;
-    var closeBox = function () {
-      if (!box.classList.contains('is-open')) return;
-      box.classList.remove('is-open');
-      box.setAttribute('aria-hidden', 'true');
-      doc.style.overflow = '';
-      document.body.style.paddingRight = '';
-      if (lenis) lenis.start();
-      if (opener && opener.focus) { try { opener.focus({ preventScroll: true }); } catch (e) { opener.focus(); } }
-      opener = null;
-    };
-    var openBox = function (src, alt, from) {
-      opener = from || null;
-      if (!boxImg) { boxImg = document.createElement('img'); box.appendChild(boxImg); }
-      boxImg.alt = alt || '';
-      boxImg.src = src;
-      var bar = window.innerWidth - doc.clientWidth;
-      if (bar > 0) document.body.style.paddingRight = bar + 'px';
-      doc.style.overflow = 'hidden';
-      if (lenis) lenis.stop();
-      box.classList.add('is-open');
-      box.setAttribute('aria-hidden', 'false');
-      box.scrollLeft = 0; box.scrollTop = 0;
-      try { box.focus({ preventScroll: true }); } catch (e) { /* older browsers */ }
-    };
-    box.setAttribute('tabindex', '-1');
-    box.setAttribute('data-lenis-prevent', '');
-    $$('[data-zoom]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var img = $('img', btn.parentNode);
-        openBox(btn.getAttribute('data-zoom'), img ? img.alt : '', btn);
-      });
-    });
-    box.addEventListener('click', closeBox);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Esc') closeBox(); });
+  /* ---------------------------------------------------------------- equations */
+  function renderMath() {
+    if (typeof katex === 'undefined') return;
+    $$('[data-katex-display]').forEach(el => { try { katex.render(el.dataset.katexDisplay, el, { displayMode: true, throwOnError: false }); } catch (e) {} });
+    $$('[data-katex]').forEach(el => { try { katex.render(el.dataset.katex, el, { displayMode: false, throwOnError: false }); } catch (e) {} });
   }
 
-  /* --------------------------------------------------------------------- BibTeX copy */
-  $$('[data-copy]').forEach(function (btn) {
-    var label = btn.textContent;
-    var timer = 0;
-    btn.setAttribute('aria-live', 'polite');
-    btn.addEventListener('click', function () {
-      var src = $(btn.getAttribute('data-copy'));
-      if (!src) return;
-      var text = src.textContent.replace(/\s+$/, '') + '\n';
-      var done = function () {
-        btn.textContent = 'Copied';
-        btn.classList.add('is-done');
-        window.clearTimeout(timer);
-        timer = window.setTimeout(function () { btn.textContent = label; btn.classList.remove('is-done'); }, 1600);
-      };
-      var byHand = function () {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
-        document.body.appendChild(ta);
-        ta.select();
-        var ok = false;
-        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-        document.body.removeChild(ta);
-        if (ok) done();
-      };
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, byHand);
-      else byHand();
+  /* ---------------------------------------------------------------- success rates on the real robot
+     Success rate in percent: 10 trials per method and test case, 50 per method in all (Sec. IV of the paper).
+     The same numbers stand in the <noscript> table of index.html. */
+  const CHARTS = {
+    real: {
+      aria: 'Grouped bars of the success rate on the real robot for three methods in five test cases and over all 50 trials. DaP reaches 90, 40, 90, 100 and 80 percent, and 80 percent over all trials. RAX reaches 90 percent in pick and place and 0 elsewhere, 18 percent over all trials. pi 0.5 reaches 0 percent in every case.',
+      head: 'Success rate (%)',
+      groups: ['Bottle 1', 'Bottle 2', 'Bottle 3', 'Pick and place', 'Salt task', 'All 50 trials'],
+      methods: [
+        { key: 'pi',   name: 'pi 0.5', html: 'π<sub>0.5</sub>', tex: '\\pi_{0.5}', note: 'VLA model', v: [0, 0, 0, 0, 0, 0] },
+        { key: 'rax',  name: 'RAX',                             note: 'coding agent, no snippets', v: [0, 0, 0, 90, 0, 18] },
+        { key: 'ours', name: 'DaP',                             note: 'ours',                    v: [90, 40, 90, 100, 80, 80] },
+      ],
+    },
+  };
+  const tip = $('[data-tip]');
+  /* the tooltip stands beside the hovered group (box = its rectangle), so the group's own bars stay visible */
+  const showTip = (html, box) => {
+    if (!tip) return;
+    if (tip.dataset.html !== html) { tip.innerHTML = html; tip.dataset.html = html; }
+    tip.classList.add('is-on');
+    const r = tip.getBoundingClientRect(), pad = 12;
+    let tx = box.right + 10, ty = clamp(box.top + 6, navH() + 8, innerHeight - r.height - pad);
+    if (tx + r.width > innerWidth - pad) tx = box.left - r.width - 10;
+    if (tx < pad) { tx = clamp(box.left + box.width / 2 - r.width / 2, pad, innerWidth - r.width - pad); ty = Math.max(navH() + 8, box.top - r.height - 10); }
+    tip.style.left = tx + 'px'; tip.style.top = ty + 'px';
+  };
+  const hideTip = () => { if (tip) tip.classList.remove('is-on'); };
+  const cvar = k => 'var(--m-' + k + ')', lvar = k => 'var(--m-' + k + '-line)';
+  /* pi_0.5 as the paper sets it, where KaTeX has loaded */
+  const label = me => (me.tex && typeof katex !== 'undefined') ? katex.renderToString(me.tex, { throwOnError: false }) : (me.html || me.name);
+
+  $$('[data-chart]').forEach(fig => {
+    const D = CHARTS[fig.dataset.chart]; if (!D) return;
+    const last = D.groups.length - 1;
+    const plot = $('[data-chart-plot]', fig), legend = $('[data-chart-legend]', fig), tableEl = $('[data-chart-table]', fig);
+    const W = 1000, H = 372, m = { l: 44, r: 6, t: 30, b: 42 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b, band = iw / D.groups.length;
+    const y = v => m.t + ih - v / 100 * ih;
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': D.aria }, plot);
+    /* the summary group on a quiet band */
+    svgEl('rect', { x: m.l + band * last + 6, y: m.t - 18, width: band - 6, height: ih + 18, rx: 8, fill: '#F4F4F1' }, svg);
+    [0, 25, 50, 75, 100].forEach(t => {
+      svgEl('path', { d: 'M' + m.l + ' ' + y(t) + 'H' + (W - m.r), stroke: t === 0 ? '#CFCFC9' : '#E6E6E2', 'stroke-width': 1, 'stroke-dasharray': t === 0 ? '' : '3 4' }, svg);
+      const tx = svgEl('text', { x: m.l - 10, y: y(t) + 5, 'text-anchor': 'end', class: 'ax' }, svg); tx.textContent = t;
     });
+    const unit = svgEl('text', { x: m.l - 10, y: m.t - 13, 'text-anchor': 'end', class: 'ax' }, svg); unit.textContent = '%';
+    const n = D.methods.length, gap = 4, pad = band * 0.17, bw = Math.min(32, (band - 2 * pad - gap * (n - 1)) / n);
+    const off = (band - (n * bw + (n - 1) * gap)) / 2;
+    const marks = [];
+    D.groups.forEach((g, gi) => {
+      const gx = m.l + band * gi;
+      D.methods.forEach((me, mi) => {
+        const x = gx + off + mi * (bw + gap), v = me.v[gi], y0 = y(0), y1 = Math.min(y(v), y0 - 2), r = Math.min(3.5, (y0 - y1) / 2);
+        const grow = svgEl('g', { class: 'grow', style: '--bar-delay:' + (gi * 70 + mi * 28) + 'ms' }, svg);
+        marks.push(svgEl('path', { class: 'bar', 'data-m': me.key, 'data-g': gi,
+          d: 'M' + x + ' ' + y0 + 'V' + (y1 + r) + 'Q' + x + ' ' + y1 + ' ' + (x + r) + ' ' + y1 + 'H' + (x + bw - r) + 'Q' + (x + bw) + ' ' + y1 + ' ' + (x + bw) + ' ' + (y1 + r) + 'V' + y0 + 'Z',
+          fill: cvar(me.key), stroke: lvar(me.key), 'stroke-width': 1 }, grow));
+        /* every bar carries its value, so a bar of zero reads as zero */
+        const t = svgEl('text', { x: x + bw / 2, y: y1 - 8, 'text-anchor': 'middle', class: 'val late' + (me.key === 'ours' ? ' val--ours' : ''), 'data-m': me.key, 'data-g': gi }, svg);
+        t.textContent = v;
+        marks.push(t);
+      });
+      const lab = svgEl('text', { x: gx + band / 2, y: H - 12, 'text-anchor': 'middle', class: 'grp' + (gi === last ? ' grp--avg' : '') }, svg); lab.textContent = g;
+    });
+    /* one hover and focus target per group */
+    const hot = pred => { svg.classList.add('is-dim'); marks.forEach(b => b.classList.toggle('is-hot', pred(b))); };
+    const cool = () => { svg.classList.remove('is-dim'); marks.forEach(b => b.classList.remove('is-hot')); hideTip(); };
+    const cell = (me, gi) => me.v[gi] + '%' + (gi === last ? ', ' + (me.v[gi] / 2) + ' of 50' : ', ' + (me.v[gi] / 10) + ' of 10');
+    const groupTip = gi => '<b>' + D.groups[gi] + '</b>' + D.methods.map(me =>
+      '<div class="' + (me.key === 'ours' ? 'is-ours' : '') + '" style="--c:' + cvar(me.key) + ';--cl:' + lvar(me.key) + '"><i></i><em>' + label(me) + '</em><span>' + cell(me, gi) + '</span></div>').join('');
+    D.groups.forEach((g, gi) => {
+      const hit = svgEl('rect', { x: m.l + band * gi, y: m.t - 18, width: band, height: ih + 18 + m.b, fill: 'transparent', tabindex: 0, role: 'button',
+        'aria-label': g + '. ' + D.methods.map(me => me.name + ' ' + me.v[gi] + ' percent').join(', ') }, svg);
+      hit.style.outline = 'none';
+      const bandBox = () => { const r = hit.getBoundingClientRect(), k = r.width / band; return { left: r.left + pad * k * 0.6, right: r.right - pad * k * 0.6, top: r.top, width: r.width - pad * k * 1.2 }; };
+      hit.addEventListener('pointerenter', () => { hot(b => +b.dataset.g === gi); showTip(groupTip(gi), bandBox()); });
+      hit.addEventListener('pointermove', () => showTip(groupTip(gi), bandBox()));
+      hit.addEventListener('pointerleave', cool);
+      hit.addEventListener('focus', () => { hot(b => +b.dataset.g === gi); showTip(groupTip(gi), bandBox()); });
+      hit.addEventListener('blur', cool);
+    });
+    addEventListener('scroll', hideTip, { passive: true });
+    /* legend: hover a method to follow it across the groups */
+    D.methods.forEach(me => {
+      const it = document.createElement('span');
+      it.className = 'legend__item' + (me.key === 'ours' ? ' legend__item--ours' : '');
+      it.style.setProperty('--c', cvar(me.key)); it.style.setProperty('--cl', lvar(me.key));
+      it.innerHTML = '<i></i><span>' + label(me) + ' (' + me.note + ')</span>';
+      it.addEventListener('pointerenter', () => { hot(b => b.dataset.m === me.key); legend.classList.add('is-dim'); it.classList.add('is-hot'); });
+      it.addEventListener('pointerleave', () => { cool(); legend.classList.remove('is-dim'); it.classList.remove('is-hot'); });
+      legend.appendChild(it);
+    });
+    /* table view of the same numbers */
+    let html = '<table class="tbl"><thead><tr><th scope="col">' + D.head + '</th>' + D.groups.map(g => '<th scope="col">' + g + '</th>').join('') + '</tr></thead><tbody>';
+    D.methods.forEach(me => {
+      html += '<tr' + (me.key === 'ours' ? ' class="is-ours"' : '') + '><th scope="row"><span class="tbl__sw" style="--c:' + cvar(me.key) + ';--cl:' + lvar(me.key) + '"></span>' + label(me) + '</th>' +
+        me.v.map(v => '<td>' + v + '</td>').join('') + '</tr>';
+    });
+    tableEl.innerHTML = html + '</tbody></table>';
+    $$('[data-chart-view]', fig).forEach(btn => btn.addEventListener('click', () => {
+      const tableOn = btn.dataset.chartView === 'table';
+      $$('[data-chart-view]', fig).forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      plot.hidden = tableOn; legend.hidden = tableOn; tableEl.hidden = !tableOn;
+    }));
   });
 
-  /* ----------------------------------------------------------------- damped scrolling */
-  /* Only with a mouse or trackpad: touch screens keep the scrolling of their system. */
-  function initLenis() {
-    if (reduce || isStatic || typeof window.Lenis === 'undefined') return;
-    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
-    try { lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true }); } catch (e) { lenis = null; return; }
-    var step = function (t) { lenis.raf(t); window.requestAnimationFrame(step); };
-    window.requestAnimationFrame(step);
-    $$('a[href^="#"]').forEach(function (a) {
-      var id = a.getAttribute('href').slice(1);
-      if (!id) return;
-      a.addEventListener('click', function (e) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        e.preventDefault();
-        var top = id === 'top';
-        var dock = id === 'idea';             /* the sheet itself: it docks at the top of the window */
-        lenis.scrollTo(top ? 0 : el, {
-          offset: top || dock ? 0 : -((nav ? nav.offsetHeight : 0) + 16),
-          duration: 1.25,
-          easing: function (t) { return 1 - Math.pow(1 - t, 3); }
-        });
-        try { window.history.replaceState(null, '', '#' + id); } catch (err) { /* file: pages */ }
-      });
-    });
-  }
-  if (document.readyState === 'complete') initLenis(); else window.addEventListener('load', initLenis);
+  /* ---------------------------------------------------------------- wide charts and tables on narrow screens
+     The edge that has more to show fades out, so the cut reads as "scroll" and not as the end. */
+  $$('.chart__plot, .tbl-wrap').forEach(el => {
+    const upd = () => {
+      const more = el.scrollWidth - el.clientWidth > 2;
+      el.classList.toggle('can-scroll-r', more && el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+      el.classList.toggle('can-scroll-l', more && el.scrollLeft > 2);
+    };
+    el.addEventListener('scroll', upd, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(upd).observe(el); else addEventListener('resize', upd, { passive: true });
+    upd();
+  });
+
+  /* ---------------------------------------------------------------- figure lightbox */
+  $$('[data-zoom]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const lb = document.createElement('div');
+    lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Enlarged figure'); lb.tabIndex = -1;
+    const img = new Image(); img.src = a.getAttribute('href'); img.alt = ($('img', a) || {}).alt || '';
+    const hint = document.createElement('span'); hint.className = 'lb__hint'; hint.textContent = 'Esc to close';
+    lb.append(img, hint); document.body.appendChild(lb);
+    if (lenis) lenis.stop();
+    requestAnimationFrame(() => lb.classList.add('is-open'));
+    lb.focus();
+    const close = () => { lb.classList.remove('is-open'); removeEventListener('keydown', onKey); if (lenis) lenis.start(); setTimeout(() => lb.remove(), 240); a.focus({ preventScroll: true }); };
+    const onKey = ev => { if (ev.key === 'Escape') close(); };
+    lb.addEventListener('click', close); addEventListener('keydown', onKey);
+  }));
+
+  /* ---------------------------------------------------------------- BibTeX copy */
+  $$('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
+    const src = $(btn.dataset.copy); if (!src) return;
+    const text = src.textContent.replace(/\n {12}/g, ' ');
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(src); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); } catch (e2) {} s.removeAllRanges(); }
+    const old = btn.textContent; btn.textContent = 'Copied'; btn.classList.add('is-copied');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('is-copied'); }, 1600);
+  }));
+
+  renderMath();
+  if (document.readyState === 'complete') initLenis(); else addEventListener('load', initLenis);
 })();
