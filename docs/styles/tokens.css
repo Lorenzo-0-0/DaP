@@ -35,9 +35,9 @@
   --accent-line:    rgba(23, 128, 122, 0.42);
 
   /* --- author marks: equal contribution, corresponding author, project lead --- */
-  --mk-eq:          #BF4A27;   /* the same vermilion as the project lead */
+  --mk-eq:          #17807A;   /* the teal of the TACT page's mark; the project lead has the same */
   --mk-corr:        #2B5DAA;
-  --mk-lead:        #BF4A27;
+  --mk-lead:        #17807A;
 
   /* --- where a stage of the long task comes from: the two dataset tasks, and code written by the agent --- */
   --src-a:          #17807A;
