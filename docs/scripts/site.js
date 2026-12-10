@@ -117,8 +117,8 @@
   /* The poster of a clip is also laid over it as an image of its own and stays until the clip has a frame to show.
      A phone's browser drops the built-in poster once a clip is asked to play or to seek to its starting point; where
      the frames then take their time (a weak connection) or do not come (a phone that wants a touch first), the clip
-     would be a black box. has-frame is set when a frame at or after the starting point has been presented, or when
-     the playback time is seen to advance. */
+     would be a black box. has-frame is set once the clip is playing and its frames are being presented, or its
+     playback time is seen to advance. */
   if (!isStatic) vids.forEach(v => {   /* with ?static no clip plays and the built-in poster stays */
     const src = v.getAttribute('poster'); if (!src) return;
     const h = holder(v), im = new Image();
@@ -139,10 +139,14 @@
     };
     v.addEventListener('timeupdate', onTime);
     if (v.requestVideoFrameCallback) {
+      /* two frames in a row while the clip is playing: a single frame can be reported before the picture is on the
+         screen, and the frame at 0 may pass before the jump to the starting point */
+      let n = 0;
       const wait = () => v.requestVideoFrameCallback((now, meta) => {
         if (done) return;
-        /* not the frame at 0 that may pass before the jump to the starting point */
-        if (!v.seeking && (!start || !meta || meta.mediaTime >= start - 0.6 || !v.paused && v.currentTime < start - 0.6)) shown(); else wait();
+        const ok = !v.paused && !v.seeking && (!start || !meta || meta.mediaTime >= start - 0.6 || v.currentTime < start - 0.6);
+        n = ok ? n + 1 : 0;
+        if (n >= 2) shown(); else wait();
       });
       wait();
     }
