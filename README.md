@@ -31,7 +31,11 @@ The videos come before the method. The Data Engine stands on a pale band, the ot
 - The name DaP is drawn, not typed: the outlines of Playfair Display Bold, as an SVG symbol at the top of
   `docs/index.html`. The navigation refers to it, and no font file is served for it.
 - From the jsDelivr CDN, pinned by version and by an integrity hash: KaTeX 0.16.10 (equations) and Lenis 1.1.13
-  (damped scrolling). Without them the page shows the equations as plain text and scrolls natively.
+  (damped scrolling). Both load beside the page and nothing waits for them; without them the page shows the equations as plain text and scrolls natively.
+- Phones: the last block of `site.css` (up to 700px) sets the title page, the tiles, the success rates as rows and
+  the enlarged figure that is moved sideways; wider windows do not see it. Every clip is silent and starts by
+  itself. Where a browser asks for a touch first (an iPhone in Low Power Mode, some in-app browsers), the clip shows
+  a play mark and the next tap anywhere starts all of them; inside WeChat the app's bridge starts them.
 
 ## Where things come from
 
