@@ -36,6 +36,8 @@ The videos come before the method. The Data Engine stands on a pale band, the ot
   the enlarged figure that is moved sideways; wider windows do not see it. Every clip is silent and starts by
   itself. Where a browser asks for a touch first (an iPhone in Low Power Mode, some in-app browsers), the clip shows
   a play mark and the next tap anywhere starts all of them; inside WeChat the app's bridge starts them.
+  The poster of a clip is also laid over it as an image and stays until the clip shows a frame of its own, so a
+  clip that is still loading or not yet started is never a black box; on the title page the large clip loads first.
 
 ## Where things come from
 

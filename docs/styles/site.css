@@ -179,6 +179,10 @@ html.lenis, html.lenis body { height: auto; }
 }
 .vbadge { right: 0.75rem; }
 .vtag { left: 0.75rem; letter-spacing: 0.01em; }
+/* the poster once more as an image over the clip, until the clip has a frame of its own to show (see site.js) */
+.vid__poster { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; transition: opacity 260ms var(--ease); }
+.tile--head .vid__poster { object-position: 50% 22%; }
+.has-frame .vid__poster { opacity: 0; }
 /* a play mark: on a clip that the browser did not start, and on one that the visitor holds */
 .is-blocked::before, .is-held::before {
   content: ""; position: absolute; inset: 0; margin: auto; z-index: 6; width: 3.5rem; height: 3.5rem; border-radius: 50%;

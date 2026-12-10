@@ -103,11 +103,59 @@
     v.setAttribute('x5-video-player-type', 'h5-page');
     v.setAttribute('x-webkit-airplay', 'deny');
   });
-  const load = v => {
-    if (!v.dataset.src || v.getAttribute('src')) return;
+  /* On the title page the large clip comes first: the three small ones fetch their files once it shows a frame,
+     or after three seconds, so that on a weak connection four files do not share what one of them needs. */
+  const lead = $('.tile--main video[data-src]');
+  const held = new Set();
+  let leadWait = !!lead && !isStatic;
+  const letGo = () => {
+    if (!leadWait) return; leadWait = false;
+    const list = [...held]; held.clear();
+    list.forEach(v => { load(v); if (wanted(v)) play(v); });
+  };
+  if (leadWait) setTimeout(letGo, 3000);
+  /* The poster of a clip is also laid over it as an image of its own and stays until the clip has a frame to show.
+     A phone's browser drops the built-in poster once a clip is asked to play or to seek to its starting point; where
+     the frames then take their time (a weak connection) or do not come (a phone that wants a touch first), the clip
+     would be a black box. has-frame is set when a frame at or after the starting point has been presented, or when
+     the playback time is seen to advance. */
+  if (!isStatic) vids.forEach(v => {   /* with ?static no clip plays and the built-in poster stays */
+    const src = v.getAttribute('poster'); if (!src) return;
+    const h = holder(v), im = new Image();
+    im.className = 'vid__poster'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.decoding = 'async'; im.src = src;
+    v.after(im);
+    const start = parseFloat(v.dataset.start) || 0;
+    let t0 = -1, done = false;
+    const shown = () => {
+      if (done) return; done = true;
+      v.removeEventListener('timeupdate', onTime);
+      h.classList.add('has-frame');
+      setTimeout(() => im.remove(), 600);
+      if (v === lead) letGo();
+    };
+    const onTime = () => {
+      if (v.paused || v.seeking || v.readyState < 2) return;
+      if (t0 < 0) t0 = v.currentTime; else if (Math.abs(v.currentTime - t0) > 0.2) shown();
+    };
+    v.addEventListener('timeupdate', onTime);
+    if (v.requestVideoFrameCallback) {
+      const wait = () => v.requestVideoFrameCallback((now, meta) => {
+        if (done) return;
+        /* not the frame at 0 that may pass before the jump to the starting point */
+        if (!v.seeking && (!start || !meta || meta.mediaTime >= start - 0.6 || !v.paused && v.currentTime < start - 0.6)) shown(); else wait();
+      });
+      wait();
+    }
+  });
+  const fetchClip = v => {
     const start = parseFloat(v.dataset.start);
     if (start > 0) v.addEventListener('loadedmetadata', () => { try { v.currentTime = Math.min(start, Math.max(0, v.duration - 0.5)); } catch (e) {} }, { once: true });
     v.src = v.dataset.src; v.load();
+  };
+  const load = v => {
+    if (!v.dataset.src || v.getAttribute('src')) return;
+    if (leadWait && v !== lead && v.closest('.mosaic')) { held.add(v); return; }
+    fetchClip(v);
   };
   const wanted = v => v.dataset.inview === '1' && v.dataset.userPaused !== '1';
   /* a clip that the browser refused: the mark comes after a moment, so that it does not flash where a second way
@@ -127,6 +175,7 @@
   }
   function play(v, asked) {
     if (isStatic && !asked) return;
+    if (held.has(v)) { if (!asked) return; held.delete(v); fetchClip(v); }   /* the visitor's own tap does not wait */
     v.muted = true;
     let p;
     try { p = v.play(); } catch (e) { return; }
