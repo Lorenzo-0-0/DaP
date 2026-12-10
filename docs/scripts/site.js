@@ -6,6 +6,7 @@
   'use strict';
 
   const root = document.documentElement;
+  window.dapRan = true;   /* index.html waits four seconds for this before it shows the page as one without script */
   const isStatic = root.classList.contains('is-static');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const still = isStatic || reduce;
@@ -29,7 +30,7 @@
   const nav = $('.nav');
   const navH = () => (nav ? nav.offsetHeight : 64);
   function initLenis() {
-    if (still || typeof Lenis === 'undefined' || !matchMedia('(pointer: fine)').matches) return;
+    if (lenis || still || typeof Lenis === 'undefined' || !matchMedia('(pointer: fine)').matches) return;
     lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true });
     const tick = t => { lenis.raf(t); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
@@ -86,22 +87,62 @@
   /* ---------------------------------------------------------------- videos
      A clip loads its file when it comes near the viewport, plays while it is in view and stops when it leaves.
      A click, Enter or Space holds it (is-held shows a play mark); the next one releases it. A tile of the title
-     page starts at data-start, the moment its poster shows. */
+     page starts at data-start, the moment its poster shows.
+     Every clip is silent and plays in the page, so a browser may start it without being asked, also where the visitor
+     has asked for reduced motion: a tap holds any clip. Only ?static keeps them still. Where a browser wants a touch
+     first all the same (an iPhone in Low Power Mode, some in-app browsers), the clip shows a play mark (is-blocked),
+     and the visitor's next tap anywhere releases every clip of the page at once. Inside WeChat the app's own bridge
+     starts them without a tap. */
   const vids = $$('video[data-src]');
   const holder = v => v.closest('[data-video]') || v.parentElement;
+  const inWeChat = /MicroMessenger/i.test(navigator.userAgent || '');
+  vids.forEach(v => {
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    /* in-page playback in older iOS web views and in the Android browsers built on X5 (WeChat, QQ) */
+    ['webkit-playsinline', 'x5-playsinline', 'disablepictureinpicture', 'disableremoteplayback'].forEach(a => v.setAttribute(a, ''));
+    v.setAttribute('x5-video-player-type', 'h5-page');
+    v.setAttribute('x-webkit-airplay', 'deny');
+  });
   const load = v => {
     if (!v.dataset.src || v.getAttribute('src')) return;
     const start = parseFloat(v.dataset.start);
     if (start > 0) v.addEventListener('loadedmetadata', () => { try { v.currentTime = Math.min(start, Math.max(0, v.duration - 0.5)); } catch (e) {} }, { once: true });
     v.src = v.dataset.src; v.load();
   };
-  /* is-blocked shows a play mark; it is set only when the browser refuses to start a clip by itself */
-  function play(v, asked) {
-    if (still && !asked) return;          /* with reduced motion a clip starts only when the visitor asks */
-    const p = v.play();
-    if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError' && v.paused) holder(v).classList.add('is-blocked'); });
-  }
   const wanted = v => v.dataset.inview === '1' && v.dataset.userPaused !== '1';
+  /* a clip that the browser refused: the mark comes after a moment, so that it does not flash where a second way
+     (WeChat's bridge) starts the clip right away */
+  let needTap = false, bridgeCalls = 0;
+  const refused = v => {
+    needTap = true;
+    setTimeout(() => { if (v.paused && wanted(v)) holder(v).classList.add('is-blocked'); }, 650);
+    if (inWeChat && bridgeCalls < 4) viaBridge();
+  };
+  /* WeChat's in-app browser runs the callbacks of its bridge with the rights of a tap; a few calls at most, so that
+     a version without that right is not asked again and again */
+  function viaBridge() {
+    bridgeCalls++;
+    const B = window.WeixinJSBridge;
+    if (B && typeof B.invoke === 'function') { try { B.invoke('getNetworkType', {}, () => release(null)); } catch (e) {} }
+  }
+  function play(v, asked) {
+    if (isStatic && !asked) return;
+    v.muted = true;
+    let p;
+    try { p = v.play(); } catch (e) { return; }
+    if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError' && v.paused) refused(v); });
+  }
+  /* A play() call made inside a tap lifts the browser's restriction for that clip, whether or not its file has been
+     loaded. So one tap is passed on to every clip: those in view start, the others are paused again at once. */
+  function release(skip) {
+    needTap = false;
+    vids.forEach(v => {
+      if (v === skip || !v.paused) return;
+      if (wanted(v)) { load(v); play(v, true); return; }
+      if (v.dataset.userPaused === '1') return;
+      try { const p = v.play(); if (p && p.catch) p.catch(() => {}); v.pause(); } catch (e) {}
+    });
+  }
   vids.forEach(v => {
     const h = holder(v);
     if (v.hasAttribute('data-eager')) load(v);
@@ -122,13 +163,26 @@
     }), { threshold: [0, 0.12, 0.6] });
     vids.forEach(v => { near.observe(v); seen.observe(v); });
   } else vids.forEach(v => { v.dataset.inview = '1'; load(v); play(v); });
-  /* nothing plays in a hidden tab; on return, and at the visitor's first touch or key, the clips in view start */
+  /* nothing plays in a hidden tab; on return, and when a page comes back from the browser's history, the clips in
+     view start again */
   const resume = () => vids.forEach(v => { if (wanted(v) && v.paused) { load(v); play(v); } });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) vids.forEach(v => { if (!v.paused) v.pause(); });
     else resume();
   });
-  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, e => { if (!(e.target.closest && e.target.closest('[data-video]'))) resume(); }, { once: true, passive: true }));
+  addEventListener('pageshow', e => { if (e.persisted) resume(); });
+  /* the tap that releases the clips. touchend and click are the events a phone counts as the visitor's own act
+     (pointerdown is not one of them). A tap on a clip is left to that clip's own handler. */
+  ['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, e => {
+    if (!needTap) return;
+    const box = e.target && e.target.closest ? e.target.closest('[data-video]') : null;
+    release(box ? $('video', box) : null);
+  }, { capture: true, passive: true }));
+  /* inside WeChat the clips are released once at the start, before the first of them is refused */
+  if (inWeChat) {
+    if (window.WeixinJSBridge) viaBridge();
+    else document.addEventListener('WeixinJSBridgeReady', viaBridge, { once: true });
+  }
 
   /* ---------------------------------------------------------------- the long task: eight stages in step with the video
      data-bounds holds the stage boundaries in seconds of the recording. The clip is the same take at a constant
@@ -177,8 +231,11 @@
   });
 
   /* ---------------------------------------------------------------- equations */
+  /* KaTeX (script and style sheet) loads beside the page, so a slow or unreachable CDN holds nothing up: until both
+     files are there the page shows the plain forms written in the markup. index.html calls dapMath when one arrives. */
+  const mathReady = () => typeof katex !== 'undefined' && root.classList.contains('has-math-css');
   function renderMath() {
-    if (typeof katex === 'undefined') return;
+    if (!mathReady()) return;
     $$('[data-katex-display]').forEach(el => { try { katex.render(el.dataset.katexDisplay, el, { displayMode: true, throwOnError: false }); } catch (e) {} });
     $$('[data-katex]').forEach(el => { try { katex.render(el.dataset.katex, el, { displayMode: false, throwOnError: false }); } catch (e) {} });
   }
@@ -212,8 +269,10 @@
   };
   const hideTip = () => { if (tip) tip.classList.remove('is-on'); };
   const cvar = k => 'var(--m-' + k + ')', lvar = k => 'var(--m-' + k + '-line)';
-  /* pi_0.5 as the paper sets it, where KaTeX has loaded */
-  const label = me => (me.tex && typeof katex !== 'undefined') ? katex.renderToString(me.tex, { throwOnError: false }) : (me.html || me.name);
+  /* pi_0.5 as the paper sets it: by KaTeX where it has loaded, otherwise a span that renderMath() fills in later */
+  const label = me => !me.tex ? (me.html || me.name)
+    : mathReady() ? katex.renderToString(me.tex, { throwOnError: false })
+    : '<span data-katex="' + me.tex + '">' + (me.html || me.name) + '</span>';
 
   $$('[data-chart]').forEach(fig => {
     const D = CHARTS[fig.dataset.chart]; if (!D) return;
@@ -276,11 +335,27 @@
       it.addEventListener('pointerleave', () => { cool(); legend.classList.remove('is-dim'); it.classList.remove('is-hot'); });
       legend.appendChild(it);
     });
-    /* table view of the same numbers */
-    let html = '<table class="tbl"><thead><tr><th scope="col">' + D.head + '</th>' + D.groups.map(g => '<th scope="col">' + g + '</th>').join('') + '</tr></thead><tbody>';
+    /* a phone gets the same numbers as rows, one test case per row with its three bars under one another, so
+       nothing has to be scrolled sideways (the style sheet shows the rows up to 700px and the columns above) */
+    const rows = document.createElement('div');
+    rows.className = 'chart__rows'; rows.setAttribute('role', 'img'); rows.setAttribute('aria-label', D.aria);
+    rows.innerHTML = '<p class="crow__unit">' + D.head + '</p>' + D.groups.map((g, gi) =>
+      '<div class="crow' + (gi === last ? ' crow--avg' : '') + '"><span class="crow__name">' + g + '</span><span class="crow__bars">' +
+      D.methods.map((me, mi) => '<span class="cbar' + (me.key === 'ours' ? ' cbar--ours' : '') + '" style="--c:' + cvar(me.key) + ';--cl:' + lvar(me.key) +
+        ';--w:' + me.v[gi] + ';--bar-delay:' + (gi * 70 + mi * 28) + 'ms"><i></i><b>' + me.v[gi] + '</b></span>').join('') +
+      '</span></div>').join('');
+    plot.appendChild(rows);
+    /* table view of the same numbers: methods as rows, and for a phone the test cases as rows */
+    let html = '<table class="tbl tbl--wide"><thead><tr><th scope="col">' + D.head + '</th>' + D.groups.map(g => '<th scope="col">' + g + '</th>').join('') + '</tr></thead><tbody>';
     D.methods.forEach(me => {
       html += '<tr' + (me.key === 'ours' ? ' class="is-ours"' : '') + '><th scope="row"><span class="tbl__sw" style="--c:' + cvar(me.key) + ';--cl:' + lvar(me.key) + '"></span>' + label(me) + '</th>' +
         me.v.map(v => '<td>' + v + '</td>').join('') + '</tr>';
+    });
+    html += '</tbody></table><table class="tbl tbl--tall"><thead><tr><th scope="col">' + D.head + '</th>' +
+      D.methods.map(me => '<th scope="col"><span class="tbl__sw" style="--c:' + cvar(me.key) + ';--cl:' + lvar(me.key) + '"></span>' + label(me) + '</th>').join('') + '</tr></thead><tbody>';
+    D.groups.forEach((g, gi) => {
+      html += '<tr' + (gi === last ? ' class="is-sum"' : '') + '><th scope="row">' + g + '</th>' +
+        D.methods.map(me => '<td' + (me.key === 'ours' ? ' class="is-ours"' : '') + '>' + me.v[gi] + '</td>').join('') + '</tr>';
     });
     tableEl.innerHTML = html + '</tbody></table>';
     $$('[data-chart-view]', fig).forEach(btn => btn.addEventListener('click', () => {
@@ -292,7 +367,7 @@
 
   /* ---------------------------------------------------------------- wide charts and tables on narrow screens
      The edge that has more to show fades out, so the cut reads as "scroll" and not as the end. */
-  $$('.chart__plot, .tbl-wrap').forEach(el => {
+  $$('.chart__plot, .tbl-wrap, .bib pre').forEach(el => {
     const upd = () => {
       const more = el.scrollWidth - el.clientWidth > 2;
       el.classList.toggle('can-scroll-r', more && el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
@@ -303,18 +378,28 @@
     upd();
   });
 
-  /* ---------------------------------------------------------------- figure lightbox */
+  /* ---------------------------------------------------------------- figure lightbox
+     On a wide window the figure is shown as large as the window allows. A phone held upright is narrower than the
+     figure on the page already is, so there the figure is shown about half the window high and is moved sideways with
+     a finger; a tap closes it. */
+  const touchOnly = matchMedia('(hover: none)').matches;
   $$('[data-zoom]').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
+    const pan = touchOnly || innerWidth <= 700;
     const lb = document.createElement('div');
-    lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Enlarged figure'); lb.tabIndex = -1;
+    lb.className = 'lb' + (pan ? ' lb--pan' : ''); lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Enlarged figure'); lb.tabIndex = -1;
     const img = new Image(); img.src = a.getAttribute('href'); img.alt = ($('img', a) || {}).alt || '';
-    const hint = document.createElement('span'); hint.className = 'lb__hint'; hint.textContent = 'Esc to close';
-    lb.append(img, hint); document.body.appendChild(lb);
+    const small = $('img', a);
+    if (pan && small && small.getAttribute('width')) { img.width = +small.getAttribute('width'); img.height = +small.getAttribute('height'); }   /* the strip has its width before the file arrives */
+    const hint = document.createElement('span'); hint.className = 'lb__hint'; hint.textContent = !pan ? 'Esc to close' : touchOnly ? 'Drag sideways. Tap to close.' : 'Scroll sideways. Click to close.';
+    if (pan) { const sc = document.createElement('div'); sc.className = 'lb__scroll'; sc.appendChild(img); lb.append(sc, hint); }
+    else lb.append(img, hint);
+    document.body.appendChild(lb);
+    if (pan) root.classList.add('has-lb');   /* the page behind does not scroll while a finger moves the figure */
     if (lenis) lenis.stop();
     requestAnimationFrame(() => lb.classList.add('is-open'));
-    lb.focus();
-    const close = () => { lb.classList.remove('is-open'); removeEventListener('keydown', onKey); if (lenis) lenis.start(); setTimeout(() => lb.remove(), 240); a.focus({ preventScroll: true }); };
+    lb.focus({ preventScroll: true });
+    const close = () => { lb.classList.remove('is-open'); root.classList.remove('has-lb'); removeEventListener('keydown', onKey); if (lenis) lenis.start(); setTimeout(() => lb.remove(), 240); a.focus({ preventScroll: true }); };
     const onKey = ev => { if (ev.key === 'Escape') close(); };
     lb.addEventListener('click', close); addEventListener('keydown', onKey);
   }));
@@ -329,6 +414,10 @@
     setTimeout(() => { btn.textContent = old; btn.classList.remove('is-copied'); }, 1600);
   }));
 
+  /* smooth scrolling starts once the page has loaded, as before, also when its script arrives later than that */
+  const startLenis = () => { if (document.readyState === 'complete') initLenis(); else addEventListener('load', initLenis, { once: true }); };
+  window.dapMath = renderMath;
+  window.dapScroll = startLenis;
   renderMath();
-  if (document.readyState === 'complete') initLenis(); else addEventListener('load', initLenis);
+  startLenis();
 })();

@@ -37,11 +37,18 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2" />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/marcellus-latin.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff" href="assets/fonts/et-book-roman.woff" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous" />
+  <!-- KaTeX comes from a CDN that some networks reach slowly or not at all. Its style sheet and script are therefore
+       loaded beside the page (media="print" until it has arrived): nothing waits for them, and until both are there
+       the page shows the plain forms written in the markup. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous" media="print"
+        onload="this.media='all';document.documentElement.classList.add('has-math-css');if(window.dapMath)dapMath()" />
+  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous" /></noscript>
   <link rel="stylesheet" href="styles/tokens.css?v=7" />
-  <link rel="stylesheet" href="styles/site.css?v=6" />
+  <link rel="stylesheet" href="styles/site.css?v=7" />
   <link rel="preload" as="image" href="assets/poster/salt.jpg" fetchpriority="high" />
-  <script>(function(d){d.classList.remove('no-js');if(/[?&]static\b/.test(location.search))d.classList.add('is-static');})(document.documentElement)</script>
+  <script>(function(d){d.classList.remove('no-js');if(/[?&]static\b/.test(location.search))d.classList.add('is-static');
+    /* should the page's script not have run after four seconds, show everything as a page without script would */
+    setTimeout(function(){if(!window.dapRan)d.classList.add('no-js')},4000);})(document.documentElement)</script>
 </head>
 <body>
 
@@ -487,8 +494,9 @@
 
 <div class="tip" data-tip role="status" aria-hidden="true"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha256-spWPFC+DLw1eVHze935vrfzha+pgmC/Iu/UDlaJDnfg=" crossorigin="anonymous" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoBPJpTUs74ddyc4bFZSM1TVlQDA60VBbJS0oA934VSz82sBx1X7kSx2ATBDIyd" crossorigin="anonymous" defer></script>
-<script src="scripts/site.js?v=6" defer></script>
+<!-- the page's own script first; the two libraries arrive when they arrive and then report to it -->
+<script src="scripts/site.js?v=7" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoBPJpTUs74ddyc4bFZSM1TVlQDA60VBbJS0oA934VSz82sBx1X7kSx2ATBDIyd" crossorigin="anonymous" async onload="if(window.dapMath)dapMath()"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha256-spWPFC+DLw1eVHze935vrfzha+pgmC/Iu/UDlaJDnfg=" crossorigin="anonymous" async onload="if(window.dapScroll)dapScroll()"></script>
 </body>
 </html>
