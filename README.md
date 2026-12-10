@@ -45,7 +45,8 @@ The videos come before the method. The Data Engine stands on a pale band, the ot
 | The name DaP | outlines of Playfair Display Bold (SIL Open Font License) |
 | `docs/assets/img/sharpa.svg`, `marslab.png` | the logos of the two affiliations |
 | `docs/assets/video/` | cut by `tools/encode.sh` (the crop, the range and the speed of every clip are in its table) |
-| `docs/assets/paper/DaP.pdf` | the paper as submitted to arXiv on 2026-12-09 (10 pages) |
+| `docs/assets/paper/DaP.pdf` | the paper as submitted to arXiv on 2026-12-09 (10 pages), kept for links that already point to it |
+| "Paper" buttons, BibTeX | arXiv:2612.14378, https://arxiv.org/abs/2612.14378 |
 
 Every robot clip is one continuous take at a constant speed, which the badge on the clip states. The clips of the
 dataset play at real speed. Two cameras recorded the runs. The clips show the close view, except the salt task
