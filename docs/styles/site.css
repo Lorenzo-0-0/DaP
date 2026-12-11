@@ -1,7 +1,7 @@
 /* DaP project page — reset, layout, components
    Order: reset · layout · nav · title page · video mosaic · buttons · key numbers · figures · lightbox ·
    method steps · videos, takes and source tasks · stages of the long task · chart and table · BibTeX ·
-   footer · reveal · responsive */
+   footer · the film · reveal · responsive */
 
 /* ============================================================ Reset */
 *, *::before, *::after { box-sizing: border-box; }
@@ -432,6 +432,141 @@ html.lenis, html.lenis body { height: auto; }
 .footer__top { font-family: var(--sans); font-size: 0.9375rem; font-weight: 500; color: var(--text-soft); white-space: nowrap; transition: color var(--d-fast) var(--ease); }
 .footer__top:hover { color: var(--ink); }
 
+/* ============================================================ The film
+   The video of the paper, with its music, started by the visitor. It stands in a dark console, the picture in a
+   narrow bezel and the chapters under it; a click on a chapter jumps there. While it plays, the page around it
+   goes dark (site.js adds .film-dim to the page and is-film-on to the root). The console is as wide as the window
+   allows while the whole picture still fits under the navigation. */
+/* the link in the navigation stops a little above the console: that part of the gap is padding */
+.film-wrap { max-width: 100rem; margin-top: calc(clamp(3.25rem, 6.4vw, 5.75rem) - 1.25rem); padding-top: 1.25rem; }
+.film {
+  --film-ink: #0B0C0E; --film-accent: #7FD3CA; --bezel: clamp(0.3125rem, 0.62vw, 0.5625rem); --film-r: clamp(0.875rem, 1.5vw, 1.25rem);
+  position: relative; z-index: 0; margin: 0 auto;
+}
+@media (min-height: 620px) {
+  .film { max-width: calc((100vh - var(--nav-height) - 8.75rem) * 16 / 9); }
+}
+.film[data-reveal] { transition: opacity 760ms var(--ease), transform 900ms var(--ease-out), z-index 0s linear 700ms; }
+.film__console {
+  position: relative; isolation: isolate; padding: var(--bezel); border-radius: var(--film-r); background: var(--film-ink); color: #fff;
+  box-shadow: 0 0 0 1px rgba(17, 18, 20, 0.2), 0 2px 0.375rem rgba(17, 18, 20, 0.1), 0 1.125rem 2.25rem -1.5rem rgba(16, 18, 24, 0.5), 0 3.25rem 5.5rem -3rem rgba(16, 18, 24, 0.62);
+  transition: box-shadow 700ms var(--ease);
+}
+/* the tooth of the page, in light on dark */
+.film__console::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.11 -0.036'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>") 0 0 / 220px 220px, /*px*/
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0) 38%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.film__stage {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; transform: translateZ(0); outline: none;
+  border-radius: calc(var(--film-r) - var(--bezel)); background: #0A0B0D; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.film__stage:focus-visible { box-shadow: 0 0 0 2px var(--film-accent); }
+.film__stage video, .film__poster { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.film__stage video { background: #0A0B0D; }
+.film__poster { z-index: 1; pointer-events: none; transition: opacity 520ms var(--ease), transform 1600ms var(--ease-out); }
+.film.has-frame .film__poster { opacity: 0; }
+
+/* before it starts: the opening shot, a play mark and the running time */
+.film__play {
+  position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;
+  color: #fff; cursor: pointer; background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(8, 9, 11, 0), rgba(8, 9, 11, 0.3));
+  transition: opacity 420ms var(--ease);
+}
+.film__disc {
+  position: relative; display: grid; place-items: center; width: clamp(4rem, 6.2vw, 5.75rem); aspect-ratio: 1; border-radius: 50%;
+  background: rgba(18, 20, 23, 0.46); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42), 0 1rem 2.5rem -0.75rem rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(0.875rem) saturate(160%); -webkit-backdrop-filter: blur(0.875rem) saturate(160%);
+  transition: transform 520ms var(--ease-out), background var(--d-base) var(--ease);
+}
+.film__disc svg { width: 40%; height: 40%; fill: #fff; transition: opacity var(--d-base) var(--ease); }
+/* a second ring, which opens when the pointer comes */
+.film__disc::after { content: ""; position: absolute; inset: -0.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); transition: transform 620ms var(--ease-out), opacity 620ms var(--ease); }
+.film__len {
+  font-family: var(--sans); font-size: 0.9062rem; font-weight: 500; line-height: 1; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 0.75rem rgba(0, 0, 0, 0.6); margin-top: 0.25rem;
+}
+@media (hover: hover) {
+  .film__play:hover .film__disc { transform: scale(1.07); background: rgba(18, 20, 23, 0.62); }
+  .film__play:hover .film__disc::after { transform: scale(1.16); opacity: 0; }
+  .film:not(.is-started) .film__stage:hover .film__poster { transform: scale(1.014); }
+}
+.film__play:focus-visible { outline: none; }
+.film__play:focus-visible .film__disc { box-shadow: inset 0 0 0 2px var(--film-accent), 0 1rem 2.5rem -0.75rem rgba(0, 0, 0, 0.6); }
+/* asked to play, no picture yet: the mark gives way to a turning arc */
+.film.is-started:not(.has-frame) .film__disc svg, .film.is-started:not(.has-frame) .film__len { opacity: 0; }
+.film.is-started:not(.has-frame) .film__disc::after { inset: 0.75rem; box-shadow: none; border: 2px solid rgba(255, 255, 255, 0.2); border-top-color: #fff; animation: film-turn 900ms linear infinite; }
+@keyframes film-turn { to { transform: rotate(360deg); } }
+.film.has-frame .film__play { opacity: 0; pointer-events: none; }
+
+/* the controls: a bar of dark glass that floats on the picture, so it reads on the light scenes and on the dark
+   ones. It comes with the pointer and goes while the film plays untouched. */
+.film__bar {
+  position: absolute; left: 50%; bottom: clamp(0.5rem, 1.1vw, 0.875rem); z-index: 5; width: min(calc(100% - 1.25rem), 54rem);
+  display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.375rem; border-radius: 0.9375rem; color: #fff;
+  background: rgba(20, 22, 25, 0.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 0.875rem 2rem -0.875rem rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(1.125rem) saturate(170%); -webkit-backdrop-filter: blur(1.125rem) saturate(170%);
+  opacity: 0; transform: translate(-50%, 0.5rem); pointer-events: none; transition: opacity 260ms var(--ease), transform 380ms var(--ease-out);
+}
+.film.has-frame:not(.is-idle) .film__bar { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.film.is-idle.is-playing .film__stage { cursor: none; }
+.fbtn { flex: none; display: grid; place-items: center; width: 2.375rem; height: 2.375rem; border-radius: 50%; color: #fff; transition: background var(--d-fast) var(--ease), transform var(--d-base) var(--ease-out); }
+.fbtn:hover { background: rgba(255, 255, 255, 0.14); }
+.fbtn:active { transform: scale(0.94); }
+.fbtn:focus-visible, .film__seek:focus-visible, .chap:focus-visible { outline: 2px solid var(--film-accent); outline-offset: 2px; }
+.fi { width: 1.25rem; height: 1.25rem; fill: currentColor; }
+.fi__s { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.fi--pause, .fi--off, .film.is-playing .fi--play, .film.is-muted .fi--snd { display: none; }
+.film.is-playing .fi--pause, .film.is-muted .fi--off { display: block; }
+.film__time { flex: none; min-width: 2.5rem; text-align: center; font-family: var(--sans); font-size: 0.875rem; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.92); }
+/* the line of the film: what has loaded, what has played, and a gap where a chapter starts */
+.film__seek { position: relative; flex: 1 1 auto; min-width: 3rem; height: 1.75rem; margin: 0 0.375rem; cursor: pointer; touch-action: none; border-radius: 0.25rem; }
+.film__track { position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 3px; background: rgba(255, 255, 255, 0.24); overflow: hidden; transition: height var(--d-fast) var(--ease), margin var(--d-fast) var(--ease); }
+.film__seek:hover .film__track, .film__seek.is-drag .film__track { height: 5px; margin-top: -2.5px; }
+.film__buf, .film__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; }
+.film__buf { background: rgba(255, 255, 255, 0.26); }
+.film__fill { background: #fff; }
+.film__track b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(8, 9, 11, 0.85); }
+.film__knob { position: absolute; left: 0; top: 50%; width: 0.8125rem; height: 0.8125rem; margin: -0.4062rem 0 0 -0.4062rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 0.375rem rgba(0, 0, 0, 0.5); transform: scale(0); transition: transform var(--d-base) var(--ease-out); }
+.film__seek:hover .film__knob, .film__seek.is-drag .film__knob, .film__seek:focus-visible .film__knob { transform: scale(1); }
+/* a phone keeps its own controls, which also know its full screen */
+.film.is-native .film__bar { display: none; }
+/* the picture as large as the screen */
+.film__stage:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; background: #000; box-shadow: none; }
+.film__stage:-webkit-full-screen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; background: #000; box-shadow: none; }
+.film__stage:fullscreen video { object-fit: contain; background: #000; }
+.film__stage:-webkit-full-screen video { object-fit: contain; background: #000; }
+.film__stage:fullscreen .film__bar { bottom: 1.5rem; }
+
+/* the chapters: a rule over each fills while that part plays */
+.film__chapters { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.5rem 0.4375rem; padding: clamp(0.75rem, 1.2vw, 1rem) clamp(0.4375rem, 0.9vw, 0.75rem) clamp(0.3125rem, 0.6vw, 0.5rem); }
+.film__chapters > li { display: flex; min-width: 0; }
+.chap { position: relative; flex: 1 1 auto; min-width: 0; padding: 0.6875rem 0 0.3125rem; text-align: left; border-radius: 2px; color: rgba(255, 255, 255, 0.54); transition: color var(--d-base) var(--ease); }
+.chap__bar { position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.17); overflow: hidden; transition: background var(--d-base) var(--ease); }
+.chap__bar i { display: block; width: 0; height: 100%; background: var(--film-accent); }
+.chap__name { display: block; font-size: clamp(0.9688rem, 1.25vw, 1.125rem); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chap.is-done { color: rgba(255, 255, 255, 0.74); }
+.chap:hover, .chap.is-active { color: #fff; }
+.chap:hover .chap__bar { background: rgba(255, 255, 255, 0.34); }
+.film__cap { transition: color 700ms var(--ease); }
+.film__cap b { transition: color 700ms var(--ease); }
+
+/* while the film plays, the page around it is dark; a click beside the film, or Esc, holds the film and brings the page back */
+.film-dim { position: fixed; inset: 0; z-index: 140; background: #08090B; opacity: 0; pointer-events: none; transition: opacity 700ms var(--ease); }
+.is-film-on .film-dim { opacity: 0.9; pointer-events: auto; cursor: pointer; }
+.is-film-on .film { z-index: 150; }
+.is-film-on .film[data-reveal] { transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0s; }
+.is-film-on .film__console { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 7rem -1.5rem rgba(127, 211, 202, 0.16), 0 3.25rem 5.5rem -3rem rgba(0, 0, 0, 0.6); }
+.is-film-on .film__cap { color: rgba(255, 255, 255, 0.6); }
+.is-film-on .film__cap b { color: rgba(255, 255, 255, 0.92); }
+/* a page without script: the browser's own controls on the video, nothing over it */
+.no-js .film__play, .no-js .film__bar, .no-js .film__poster { display: none; }
+@media (max-width: 900px) {
+  .film__chapters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 /* ============================================================ Reveal */
 [data-reveal] { opacity: 0; transform: translateY(1rem); transition: opacity 760ms var(--ease), transform 900ms var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }
 [data-reveal].is-in { opacity: 1; transform: translateY(0); }
@@ -627,6 +762,18 @@ a, button, [role="button"], .vid, .tile { touch-action: manipulation; }
   .bib { padding: 3.125rem 1rem 1rem; }
   .bib pre { font-size: 0.75rem; line-height: 1.75; }
   .bib__copy { top: 0.625rem; right: 0.625rem; }
+
+  /* the film: a little wider than the text, its chapters four to a row */
+  .film-wrap { margin-top: 1.25rem; padding-inline: 0.75rem; }
+  .film { --bezel: 0.25rem; --film-r: 0.875rem; }
+  .film__chapters { gap: 0.375rem 0.375rem; padding: 0.6875rem 0.4375rem 0.375rem; }
+  .chap { padding: 0.5625rem 0 0.25rem; }
+  .chap__name { font-size: clamp(0.8125rem, 3.5vw, 0.9375rem); }
+  .film__play { gap: 0.5rem; }
+  .film__disc { width: 3.125rem; }
+  .film__disc::after { inset: -0.3125rem; }
+  .film__len { font-size: 0.8125rem; margin-top: 0.125rem; }
+  .film__cap { padding-inline: 0.5rem; }
 
   .footer { padding-block: 1.75rem calc(1.75rem + env(safe-area-inset-bottom, 0px)); }
   .footer__row { gap: 0.875rem 1.5rem; }

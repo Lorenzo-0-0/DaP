@@ -44,7 +44,7 @@
         onload="this.media='all';document.documentElement.classList.add('has-math-css');if(window.dapMath)dapMath()" />
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous" /></noscript>
   <link rel="stylesheet" href="styles/tokens.css?v=7" />
-  <link rel="stylesheet" href="styles/site.css?v=8" />
+  <link rel="stylesheet" href="styles/site.css?v=9" />
   <link rel="preload" as="image" href="assets/poster/salt.jpg" fetchpriority="high" />
   <script>(function(d){d.classList.remove('no-js');if(/[?&]static\b/.test(location.search))d.classList.add('is-static');
     /* should the page's script not have run after four seconds, show everything as a page without script would */
@@ -62,6 +62,7 @@
     <a href="#top" class="nav__brand" aria-label="DaP, back to top"><svg class="mark" viewBox="0 0 186.660 71.220" aria-hidden="true" focusable="false"><use href="#dap-mark" /></svg></a>
     <ul class="nav__links">
       <li><a class="nav__link" href="#abstract" data-spy-for="abstract">Abstract</a></li>
+      <li><a class="nav__link" href="#video" data-spy-for="video">Video</a></li>
       <li><a class="nav__link" href="#experiments" data-spy-for="experiments">Experiments</a></li>
       <li><a class="nav__link" href="#engine" data-spy-for="engine">Data engine</a></li>
       <li><a class="nav__link" href="#method" data-spy-for="method">Method</a></li>
@@ -167,7 +168,59 @@
       </div>
       <figcaption class="plate__cap"><b>Figure 1.</b> The dataset and its contact snippets, DaP beside imitation learning and code as policy, and runs on a real robot.</figcaption>
     </figure>
+  </div>
 
+  <!-- the video of the paper: the whole film with its music, started by the visitor. It stands in a dark console
+       with its chapters under it (data-bounds: where each chapter starts, in seconds, and where the film ends).
+       Without script the video keeps the browser's own controls. -->
+  <div class="container container--wide film-wrap" id="video" data-spy-section>
+    <figure class="film" data-film data-reveal>
+      <div class="film__console">
+        <div class="film__stage" data-film-stage>
+          <video playsinline controls preload="none" poster="assets/poster/film.jpg" data-hd="assets/video/film-1080p.mp4" data-sd="assets/video/film-720p.mp4"
+                 aria-label="Video of the paper: the idea, the method, and the runs on a real robot. 2 minutes 15 seconds, with music.">
+            <source src="assets/video/film-1080p.mp4" type="video/mp4" />
+          </video>
+          <img class="film__poster" src="assets/poster/film.jpg" srcset="assets/poster/film.jpg 1920w, assets/poster/film-2x.jpg 3840w" sizes="(max-width: 700px) 96vw, (min-width: 1500px) 86rem, 90vw" alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+          <button class="film__play" type="button" data-film-play aria-label="Play the video. 2 minutes 15 seconds, with music.">
+            <span class="film__disc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.6v12.8L19 12z"/></svg></span>
+            <span class="film__len" aria-hidden="true">2:15</span>
+          </button>
+          <div class="film__bar" data-film-bar>
+            <button class="fbtn" type="button" data-film-toggle aria-label="Pause">
+              <svg class="fi fi--pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.4v13H7zM13.6 5.5H17v13h-3.4z"/></svg>
+              <svg class="fi fi--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.6v12.8L19 12z"/></svg>
+            </button>
+            <span class="film__time" data-film-time>0:00</span>
+            <div class="film__seek" data-film-seek role="slider" tabindex="0" aria-label="Position in the video" aria-valuemin="0" aria-valuemax="135" aria-valuenow="0" aria-valuetext="0:00">
+              <span class="film__track"><i class="film__buf"></i><i class="film__fill"></i></span><i class="film__knob"></i>
+            </div>
+            <span class="film__time">2:15</span>
+            <button class="fbtn" type="button" data-film-mute aria-label="Mute" aria-pressed="false">
+              <svg class="fi fi--snd" viewBox="0 0 24 24" aria-hidden="true"><path class="fi__f" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path class="fi__s" d="M15.2 9.2a4 4 0 010 5.6M17.6 6.8a7.4 7.4 0 010 10.4"/></svg>
+              <svg class="fi fi--off" viewBox="0 0 24 24" aria-hidden="true"><path class="fi__f" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path class="fi__s" d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8"/></svg>
+            </button>
+            <button class="fbtn" type="button" data-film-full aria-label="Full screen">
+              <svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path class="fi__s" d="M5 9.5V5h4.5M14.5 5H19v4.5M19 14.5V19h-4.5M9.5 19H5v-4.5"/></svg>
+            </button>
+          </div>
+        </div>
+        <ol class="film__chapters" data-film-chapters data-bounds="0,25.33,38.67,54.67,70.67,84,97.33,116,134.67" aria-label="Chapters of the video">
+          <li><button class="chap" type="button"><span class="chap__bar"><i></i></span><span class="chap__name">Opening</span></button></li>
+          <li><button class="chap" type="button"><span class="chap__bar"><i></i></span><span class="chap__name">Problem</span></button></li>
+          <li><button class="chap" type="button"><span class="chap__bar"><i></i></span><span class="chap__name">Idea</span></button></li>
+          <li><button class="chap" type="button"><span class="chap__bar"><i></i></span><span class="chap__name">Extraction</span></button></li>
+          <li><button class="chap" type="button"><span class="chap__bar"><i></i></span><span class="chap__name">Adaptation</span></button></li>
+          <li><button class="chap" type="button"><span class="chap__bar"><i></i></span><span class="chap__name">Composition</span></button></li>
+          <li><button class="chap" type="button"><span class="chap__bar"><i></i></span><span class="chap__name">Results</span></button></li>
+          <li><button class="chap" type="button"><span class="chap__bar"><i></i></span><span class="chap__name">Data engine</span></button></li>
+        </ol>
+      </div>
+      <figcaption class="plate__cap film__cap"><b>Video.</b> The idea, the method, and the runs on a real robot. 2 min 15 s, with music.</figcaption>
+    </figure>
+  </div>
+
+  <div class="container">
     <ul class="kns" data-reveal>
       <li class="kn">
         <span class="kn__n">80%</span>
@@ -487,7 +540,7 @@
       <span class="footer__sep" aria-hidden="true"></span>
       <a href="https://marslab.tech/" target="_blank" rel="noopener" aria-label="MARS Lab, Nanyang Technological University"><img class="footer__logo" src="assets/img/marslab.png" alt="MARS Lab, Nanyang Technological University" width="81" height="34" loading="lazy" /></a>
     </div>
-    <p class="footer__legal">Every robot video is one continuous take, sped up by the factor marked on it. The demonstrations from SharpaDex play at real speed. © 2026 The authors.</p>
+    <p class="footer__legal">Every robot video is one continuous take, sped up by the factor marked on it. The demonstrations from SharpaDex play at real speed unless a mark on them says otherwise. © 2026 The authors.</p>
     <a class="footer__top" href="#top">Top ↑</a>
   </div>
 </footer>
@@ -495,7 +548,7 @@
 <div class="tip" data-tip role="status" aria-hidden="true"></div>
 
 <!-- the page's own script first; the two libraries arrive when they arrive and then report to it -->
-<script src="scripts/site.js?v=9" defer></script>
+<script src="scripts/site.js?v=10" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoBPJpTUs74ddyc4bFZSM1TVlQDA60VBbJS0oA934VSz82sBx1X7kSx2ATBDIyd" crossorigin="anonymous" async onload="if(window.dapMath)dapMath()"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha256-spWPFC+DLw1eVHze935vrfzha+pgmC/Iu/UDlaJDnfg=" crossorigin="anonymous" async onload="if(window.dapScroll)dapScroll()"></script>
 </body>

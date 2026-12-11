@@ -18,6 +18,8 @@ show every part without motion, for example for a screenshot.
 A white page set like a printed paper: a centred title page (logos, the title in two lines, the authors with
 their marks), a mosaic of four robot runs, then Abstract, Real-Robot Experiments, Data Engine, Method and BibTeX.
 The videos come before the method. The Data Engine stands on a pale band, the other sections on white.
+After Figure 1 stands the video of the paper (2 min 15 s, with music) in a dark console, as wide as the window
+allows while the whole picture fits under the navigation; its chapters are listed under it.
 
 - `docs/index.html`: all text. The success counts appear under the clips, in `CHARTS` at the top of the chart code
   in `docs/scripts/site.js`, and in the `<noscript>` table: change all three.
@@ -26,6 +28,10 @@ The videos come before the method. The Data Engine stands on a pale band, the ot
 - `docs/styles/site.css`: layout and components.
 - `docs/scripts/site.js`: videos that play in view, the stage list of the salt task (its boundaries are the
   `data-bounds` of the list, in seconds of the recording), the chart, the figure lightbox.
+- The video of the paper is fetched only when the visitor starts it (a click on the picture or on a chapter): the
+  1080p file in a wide window, the 720p file on a phone. With a mouse the page draws its own controls; a touch
+  screen keeps the browser's. While it plays, the page around it is dark; a click beside it, Esc, or scrolling on
+  holds it. The chapter starts are the `data-bounds` of the chapter list, in seconds.
 - Type: Marcellus (headings), ET Book (text and every numeral), Instrument Sans (navigation, buttons), served
   from `docs/assets/fonts`. No italic; mathematics is set by KaTeX.
 - The name DaP is drawn, not typed: the outlines of Playfair Display Bold, as an SVG symbol at the top of
@@ -51,6 +57,8 @@ The videos come before the method. The Data Engine stands on a pale band, the ot
 | The name DaP | outlines of Playfair Display Bold (SIL Open Font License) |
 | `docs/assets/img/sharpa.svg`, `marslab.png` | the logos of the two affiliations |
 | `docs/assets/video/` | cut by `tools/encode.sh` (the crop, the range and the speed of every clip are in its table) |
+| `docs/assets/video/film-1080p.mp4`, `film-720p.mp4` | the video of the paper, made outside this repository and encoded for the page (H.264, about 2.3 and 0.9 Mbit/s) |
+| `docs/assets/poster/film.jpg`, `film-2x.jpg` | a frame of its opening shot, at 1920 and 3840 px |
 | `docs/assets/paper/DaP.pdf` | the paper as submitted to arXiv on 2026-12-09 (10 pages), kept for links that already point to it |
 | "Paper" buttons, BibTeX | arXiv:2612.14378; the buttons open the PDF, https://arxiv.org/pdf/2612.14378 (abstract page: https://arxiv.org/abs/2612.14378) |
 

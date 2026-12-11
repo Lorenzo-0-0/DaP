@@ -1,5 +1,5 @@
 /* DaP project page — behaviour
-   smooth scroll · nav, section spy · reveal · videos in view · stages of the long task · equations ·
+   smooth scroll · nav, section spy · reveal · videos in view · the film · stages of the long task · equations ·
    success chart · figure lightbox · BibTeX copy
    The page works without the two libraries from the CDN (Lenis for damped scrolling, KaTeX for the equations). */
 (() => {
@@ -58,7 +58,7 @@
     if (nav) nav.classList.toggle('is-scrolled', y > 12);
     const probe = y + navH() + innerHeight * 0.28;
     let cur = '';
-    for (const s of sections) if (s.offsetTop <= probe) cur = s.id;
+    for (const s of sections) if (s.getBoundingClientRect().top + y <= probe) cur = s.id;
     if (y + innerHeight >= document.documentElement.scrollHeight - 4 && sections.length) cur = sections[sections.length - 1].id;
     spyLinks.forEach(l => {
       const on = l.dataset.spyFor === cur;
@@ -236,6 +236,189 @@
     if (window.WeixinJSBridge) viaBridge();
     else document.addEventListener('WeixinJSBridgeReady', viaBridge, { once: true });
   }
+
+  /* ---------------------------------------------------------------- the film
+     The video of the paper with its music. Nothing of it is fetched before the visitor starts it: a click on the
+     picture, or on a chapter, which starts it there. A wide window gets the 1080p file, a phone (or a browser that
+     asks to save data) the 720p one. With a mouse the page draws its own controls on the picture; a touch screen
+     keeps the browser's, which also know its full screen. While the film plays, the page around it is dark; it
+     comes back when the film is held or ends, or when the visitor scrolls on, which also holds the film. */
+  $$('[data-film]').forEach(fig => {
+    const stage = $('[data-film-stage]', fig), v = stage && $('video', stage);
+    if (!v) return;
+    const playBtn = $('[data-film-play]', fig), list = $('[data-film-chapters]', fig);
+    const seek = $('[data-film-seek]', fig), track = $('.film__track', fig), fill = $('.film__fill', fig), buf = $('.film__buf', fig), knob = $('.film__knob', fig);
+    const timeEl = $('[data-film-time]', fig), toggleBtn = $('[data-film-toggle]', fig), muteBtn = $('[data-film-mute]', fig), fullBtn = $('[data-film-full]', fig);
+    const bounds = list ? list.dataset.bounds.split(',').map(Number) : [0, 1];
+    const total = bounds[bounds.length - 1];
+    const chaps = list ? $$('.chap', list) : [], chapFill = chaps.map(c => $('.chap__bar i', c));
+    const touch = matchMedia('(hover: none)').matches;
+    const dur = () => (isFinite(v.duration) && v.duration > 0 ? v.duration : total);
+    const fmt = t => { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+    v.controls = false; v.removeAttribute('controls');
+    ['webkit-playsinline', 'x5-playsinline'].forEach(a => v.setAttribute(a, ''));
+    v.setAttribute('x5-video-player-type', 'h5-page');
+    stage.tabIndex = 0; stage.setAttribute('role', 'group'); stage.setAttribute('aria-label', 'Video player');
+    if (track) bounds.slice(1, -1).forEach(t => { const b = document.createElement('b'); b.style.left = (t / total * 100).toFixed(3) + '%'; track.appendChild(b); });
+    chaps.forEach((c, i) => {
+      const name = $('.chap__name', c);
+      c.setAttribute('aria-label', (name ? name.textContent : 'Chapter ' + (i + 1)) + ', at ' + fmt(bounds[i]) + '. Play the video from here');
+    });
+
+    /* what the film shows of itself: the played part on the line and under the chapters, the time */
+    let dragTo = -1;
+    const paint = () => {
+      const t = dragTo >= 0 ? dragTo : v.currentTime || 0, f = clamp(t / dur(), 0, 1);
+      if (fill) fill.style.width = (f * 100).toFixed(3) + '%';
+      if (knob) knob.style.left = (f * 100).toFixed(3) + '%';
+      if (timeEl) timeEl.textContent = fmt(t);
+      if (seek) { seek.setAttribute('aria-valuenow', Math.round(t)); seek.setAttribute('aria-valuetext', fmt(t) + ' of ' + fmt(dur())); }
+      const begun = fig.classList.contains('is-started') && !fig.classList.contains('is-ended');
+      chaps.forEach((c, i) => {
+        const a = bounds[i], z = bounds[i + 1], active = begun && t >= a && t < z, done = begun && t >= z;
+        c.classList.toggle('is-active', active); c.classList.toggle('is-done', done);
+        if (active) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
+        if (chapFill[i]) chapFill[i].style.width = (done ? 100 : active ? (t - a) / (z - a) * 100 : 0).toFixed(2) + '%';
+      });
+    };
+    let raf = 0;
+    const frame = () => { paint(); raf = (!v.paused && !v.ended) ? requestAnimationFrame(frame) : 0; };
+    const loaded = () => {
+      if (!buf || !v.buffered || !v.buffered.length) return;
+      let end = 0;
+      for (let i = 0; i < v.buffered.length; i++) if (v.buffered.start(i) <= v.currentTime + 0.5) end = Math.max(end, v.buffered.end(i));
+      buf.style.width = (clamp(end / dur(), 0, 1) * 100).toFixed(2) + '%';
+    };
+
+    /* the page goes dark around the film */
+    let dim = null, seen = 1;
+    const lights = on => {
+      if (on && (isStatic || seen < 0.5 || document.fullscreenElement)) return;
+      if (on && !dim) {
+        dim = document.createElement('div'); dim.className = 'film-dim'; dim.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(dim);
+        dim.addEventListener('click', () => v.pause());
+        void dim.offsetWidth;
+      }
+      root.classList.toggle('is-film-on', !!on);
+    };
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => {
+      seen = en.isIntersecting ? en.intersectionRatio : 0;
+      if (seen < 0.5) lights(false); else if (!v.paused && !v.ended) lights(true);
+      if (seen < 0.06 && !v.paused && !document.fullscreenElement && !document.webkitFullscreenElement) v.pause();
+    }), { threshold: [0, 0.06, 0.5] }).observe(stage);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('is-film-on')) v.pause(); });
+
+    /* start, hold, jump */
+    const pick = () => ((innerWidth <= 700 || (navigator.connection && navigator.connection.saveData)) && v.dataset.sd) || v.dataset.hd;
+    const start = () => {
+      if (!v.getAttribute('src')) { v.src = pick(); v.load(); }
+      fig.classList.add('is-started'); fig.classList.remove('is-ended');
+      let p;
+      try { p = v.play(); } catch (e) { return; }
+      /* a browser that does not let the page start it: its own controls take over */
+      if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError') { v.controls = true; fig.classList.add('is-native', 'has-frame'); } });
+    };
+    const toggle = () => { if (v.paused || v.ended) start(); else v.pause(); };
+    const jump = t => {
+      const go = () => { try { v.currentTime = clamp(t, 0, dur() - 0.05); } catch (e) {} paint(); };
+      if (v.paused || v.ended) start();
+      if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+    };
+    if (playBtn) playBtn.addEventListener('click', e => { e.stopPropagation(); start(); });
+    chaps.forEach((c, i) => c.addEventListener('click', () => jump(bounds[i] + (i ? 0.02 : 0))));
+
+    v.addEventListener('playing', () => {
+      fig.classList.add('is-playing', 'has-frame'); fig.classList.remove('is-ended');
+      if (playBtn) playBtn.tabIndex = -1;
+      if (touch && !fig.classList.contains('is-native')) { v.controls = true; fig.classList.add('is-native'); }
+      lights(true); wake();
+      if (!raf) raf = requestAnimationFrame(frame);
+    });
+    v.addEventListener('pause', () => { fig.classList.remove('is-playing', 'is-idle'); lights(false); paint(); });
+    v.addEventListener('ended', () => {
+      /* back to the opening shot and the play mark */
+      fig.classList.remove('is-playing', 'has-frame', 'is-idle'); fig.classList.add('is-ended');
+      if (playBtn) playBtn.tabIndex = 0;
+      if (fig.classList.contains('is-native')) { v.controls = false; fig.classList.remove('is-native'); }
+      if (document.fullscreenElement === stage) document.exitFullscreen();
+      lights(false); paint();
+    });
+    v.addEventListener('timeupdate', () => { if (!raf) paint(); loaded(); });
+    v.addEventListener('seeked', paint);
+    v.addEventListener('progress', loaded);
+    v.addEventListener('loadedmetadata', paint);
+    v.addEventListener('volumechange', () => {
+      fig.classList.toggle('is-muted', v.muted);
+      if (muteBtn) { muteBtn.setAttribute('aria-pressed', String(v.muted)); muteBtn.setAttribute('aria-label', v.muted ? 'Sound on' : 'Mute'); }
+    });
+    ['play', 'pause'].forEach(ev => v.addEventListener(ev, () => { if (toggleBtn) toggleBtn.setAttribute('aria-label', v.paused ? 'Play' : 'Pause'); }));
+
+    /* the page's own controls (mouse): they come with the pointer and go after a moment of rest */
+    let idle = 0;
+    function wake() {
+      fig.classList.remove('is-idle');
+      clearTimeout(idle);
+      idle = setTimeout(() => {
+        const el = document.activeElement;
+        let keys = false;                                         /* someone is on the controls with the keyboard */
+        try { keys = !!(el && el.closest('.film__bar') && el.matches(':focus-visible')); } catch (e) {}
+        if (!v.paused && dragTo < 0 && !keys) fig.classList.add('is-idle');
+      }, 2400);
+    }
+    const full = () => {
+      const cur = document.fullscreenElement || document.webkitFullscreenElement;
+      if (cur) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      const rq = stage.requestFullscreen || stage.webkitRequestFullscreen;
+      if (rq) { try { const p = rq.call(stage); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+      else if (v.webkitEnterFullscreen) { try { v.webkitEnterFullscreen(); } catch (e) {} }
+    };
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => {
+      const on = (document.fullscreenElement || document.webkitFullscreenElement) === stage;
+      if (fullBtn) fullBtn.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+      if (on) lights(false); else if (!v.paused && !v.ended) lights(true);
+      if (lenis) { if (on) lenis.stop(); else lenis.start(); }
+    }));
+    stage.addEventListener('pointermove', wake);
+    stage.addEventListener('pointerleave', () => { if (!v.paused && dragTo < 0) { clearTimeout(idle); idle = setTimeout(() => fig.classList.add('is-idle'), 500); } });
+    stage.addEventListener('click', e => {
+      if (fig.classList.contains('is-native') || !fig.classList.contains('has-frame')) return;
+      if (e.target.closest('.film__bar')) return;
+      toggle(); wake();
+    });
+    stage.addEventListener('dblclick', e => { if (!fig.classList.contains('is-native') && !e.target.closest('.film__bar')) full(); });
+    if (toggleBtn) toggleBtn.addEventListener('click', () => { toggle(); wake(); });
+    if (muteBtn) muteBtn.addEventListener('click', () => { v.muted = !v.muted; wake(); });
+    if (fullBtn) fullBtn.addEventListener('click', () => { full(); wake(); });
+    stage.addEventListener('keydown', e => {
+      if (fig.classList.contains('is-native') || !fig.classList.contains('is-started')) return;
+      const onBtn = e.target.closest && e.target.closest('button');
+      const k = e.key;
+      if ((k === ' ' || k === 'Enter') && onBtn) return;          /* the button's own click */
+      if (k === ' ' || k === 'k' || k === 'K') { e.preventDefault(); toggle(); }
+      else if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); jump(clamp((v.currentTime || 0) + (k === 'ArrowRight' ? 5 : -5), 0, dur() - 0.1)); }
+      else if (k === 'm' || k === 'M') v.muted = !v.muted;
+      else if (k === 'f' || k === 'F') full();
+      else return;
+      wake();
+    });
+    /* the line: press and drag; the picture follows when the pointer is let go, the line at once */
+    if (seek) {
+      const at = e => { const r = seek.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1) * dur(); };
+      let last = 0;
+      const follow = (t, force) => { const now = performance.now(); if (force || now - last > 120) { last = now; try { v.currentTime = clamp(t, 0, dur() - 0.05); } catch (e) {} } };
+      seek.addEventListener('pointerdown', e => {
+        if (e.button) return;
+        e.preventDefault(); seek.setPointerCapture(e.pointerId); seek.classList.add('is-drag');
+        dragTo = at(e); follow(dragTo, true); paint();
+      });
+      seek.addEventListener('pointermove', e => { if (dragTo < 0) return; dragTo = at(e); follow(dragTo); paint(); wake(); });
+      const drop = e => { if (dragTo < 0) return; follow(dragTo, true); dragTo = -1; seek.classList.remove('is-drag'); try { seek.releasePointerCapture(e.pointerId); } catch (er) {} paint(); wake(); };
+      seek.addEventListener('pointerup', drop);
+      seek.addEventListener('pointercancel', drop);
+    }
+    paint();
+  });
 
   /* ---------------------------------------------------------------- the long task: eight stages in step with the video
      data-bounds holds the stage boundaries in seconds of the recording. The clip is the same take at a constant
