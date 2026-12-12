@@ -44,7 +44,7 @@
         onload="this.media='all';document.documentElement.classList.add('has-math-css');if(window.dapMath)dapMath()" />
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous" /></noscript>
   <link rel="stylesheet" href="styles/tokens.css?v=7" />
-  <link rel="stylesheet" href="styles/site.css?v=9" />
+  <link rel="stylesheet" href="styles/site.css?v=10" />
   <link rel="preload" as="image" href="assets/poster/salt.jpg" fetchpriority="high" />
   <script>(function(d){d.classList.remove('no-js');if(/[?&]static\b/.test(location.search))d.classList.add('is-static');
     /* should the page's script not have run after four seconds, show everything as a page without script would */
@@ -177,14 +177,14 @@
     <figure class="film" data-film data-reveal>
       <div class="film__console">
         <div class="film__stage" data-film-stage>
-          <video playsinline controls preload="none" poster="assets/poster/film.jpg" data-hd="assets/video/film-1080p.mp4" data-sd="assets/video/film-720p.mp4"
-                 aria-label="Video of the paper: the idea, the method, and the runs on a real robot. 2 minutes 15 seconds, with music.">
-            <source src="assets/video/film-1080p.mp4" type="video/mp4" />
+          <video playsinline controls preload="none" poster="assets/poster/film.jpg" data-hd="assets/video/film-1080p.mp4?v=2" data-sd="assets/video/film-720p.mp4?v=2"
+                 aria-label="Video of the paper: the idea, the method, and the runs on a real robot. 2 minutes 10 seconds, with music.">
+            <source src="assets/video/film-1080p.mp4?v=2" type="video/mp4" />
           </video>
           <img class="film__poster" src="assets/poster/film.jpg" srcset="assets/poster/film.jpg 1920w, assets/poster/film-2x.jpg 3840w" sizes="(max-width: 700px) 96vw, (min-width: 1500px) 86rem, 90vw" alt="" width="1920" height="1080" loading="lazy" decoding="async" />
-          <button class="film__play" type="button" data-film-play aria-label="Play the video. 2 minutes 15 seconds, with music.">
+          <button class="film__play" type="button" data-film-play aria-label="Play the video. 2 minutes 10 seconds, with music.">
             <span class="film__disc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.6v12.8L19 12z"/></svg></span>
-            <span class="film__len" aria-hidden="true">2:15</span>
+            <span class="film__len" aria-hidden="true">2:10</span>
           </button>
           <div class="film__bar" data-film-bar>
             <button class="fbtn" type="button" data-film-toggle aria-label="Pause">
@@ -192,10 +192,10 @@
               <svg class="fi fi--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.6v12.8L19 12z"/></svg>
             </button>
             <span class="film__time" data-film-time>0:00</span>
-            <div class="film__seek" data-film-seek role="slider" tabindex="0" aria-label="Position in the video" aria-valuemin="0" aria-valuemax="135" aria-valuenow="0" aria-valuetext="0:00">
+            <div class="film__seek" data-film-seek role="slider" tabindex="0" aria-label="Position in the video" aria-valuemin="0" aria-valuemax="131" aria-valuenow="0" aria-valuetext="0:00">
               <span class="film__track"><i class="film__buf"></i><i class="film__fill"></i></span><i class="film__knob"></i>
             </div>
-            <span class="film__time">2:15</span>
+            <span class="film__time">2:10</span>
             <button class="fbtn" type="button" data-film-mute aria-label="Mute" aria-pressed="false">
               <svg class="fi fi--snd" viewBox="0 0 24 24" aria-hidden="true"><path class="fi__f" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path class="fi__s" d="M15.2 9.2a4 4 0 010 5.6M17.6 6.8a7.4 7.4 0 010 10.4"/></svg>
               <svg class="fi fi--off" viewBox="0 0 24 24" aria-hidden="true"><path class="fi__f" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path class="fi__s" d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8"/></svg>
@@ -205,7 +205,7 @@
             </button>
           </div>
         </div>
-        <ol class="film__chapters" data-film-chapters data-bounds="0,25.33,38.67,54.67,70.67,84,97.33,116,134.67" aria-label="Chapters of the video">
+        <ol class="film__chapters" data-film-chapters data-bounds="0,21.33,34.67,50.67,66.67,80,93.33,112,130.67" aria-label="Chapters of the video">
           <li><button class="chap" type="button"><span class="chap__bar"><i></i></span><span class="chap__name">Opening</span></button></li>
           <li><button class="chap" type="button"><span class="chap__bar"><i></i></span><span class="chap__name">Problem</span></button></li>
           <li><button class="chap" type="button"><span class="chap__bar"><i></i></span><span class="chap__name">Idea</span></button></li>
@@ -216,7 +216,7 @@
           <li><button class="chap" type="button"><span class="chap__bar"><i></i></span><span class="chap__name">Data engine</span></button></li>
         </ol>
       </div>
-      <figcaption class="plate__cap film__cap"><b>Video.</b> The idea, the method, and the runs on a real robot. 2 min 15 s, with music.</figcaption>
+      <figcaption class="plate__cap film__cap"><b>Video.</b> The idea, the method, and the runs on a real robot. 2 min 10 s, with music.</figcaption>
     </figure>
   </div>
 
@@ -542,13 +542,18 @@
     </div>
     <p class="footer__legal">Every robot video is one continuous take, sped up by the factor marked on it. The demonstrations from SharpaDex play at real speed unless a mark on them says otherwise. © 2026 The authors.</p>
     <a class="footer__top" href="#top">Top ↑</a>
+    <!-- visits to this page, today and in total (hits.sh). The script sets the picture's address when the page
+         loads, on the live site only, so previews stay out of the count; until it has arrived nothing is shown. -->
+    <a class="footer__hits" href="https://hits.sh/jingliangli.com/DaP/" target="_blank" rel="noopener" aria-label="Visits to this page, today and in total" hidden>
+      <img data-hits="https://hits.sh/jingliangli.com/DaP.svg?view=today-total&amp;style=flat-square&amp;label=today%20%2F%20total&amp;labelColor=9A9FA7&amp;color=6A6F78" alt="Visits today / in total" width="118" height="20" />
+    </a>
   </div>
 </footer>
 
 <div class="tip" data-tip role="status" aria-hidden="true"></div>
 
 <!-- the page's own script first; the two libraries arrive when they arrive and then report to it -->
-<script src="scripts/site.js?v=10" defer></script>
+<script src="scripts/site.js?v=11" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoBPJpTUs74ddyc4bFZSM1TVlQDA60VBbJS0oA934VSz82sBx1X7kSx2ATBDIyd" crossorigin="anonymous" async onload="if(window.dapMath)dapMath()"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha256-spWPFC+DLw1eVHze935vrfzha+pgmC/Iu/UDlaJDnfg=" crossorigin="anonymous" async onload="if(window.dapScroll)dapScroll()"></script>
 </body>

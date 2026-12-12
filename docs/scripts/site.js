@@ -1,6 +1,6 @@
 /* DaP project page — behaviour
    smooth scroll · nav, section spy · reveal · videos in view · the film · stages of the long task · equations ·
-   success chart · figure lightbox · BibTeX copy
+   success chart · figure lightbox · BibTeX copy · visits
    The page works without the two libraries from the CDN (Lenis for damped scrolling, KaTeX for the equations). */
 (() => {
   'use strict';
@@ -649,6 +649,17 @@
     const old = btn.textContent; btn.textContent = 'Copied'; btn.classList.add('is-copied');
     setTimeout(() => { btn.textContent = old; btn.classList.remove('is-copied'); }, 1600);
   }));
+
+  /* ---------------------------------------------------------------- visits
+     A small mark at the foot of the page (hits.sh): visits today and in total. Its picture is asked for when the
+     page loads, so a visit counts whether or not it reaches the foot of the page. Only on the live site, and not
+     with ?static or ?nocount, so previews and screenshots stay out of the count. */
+  $$('img[data-hits]').forEach(im => {
+    if (location.hostname !== 'jingliangli.com' || isStatic || /[?&]nocount\b/.test(location.search)) return;
+    const box = im.closest('.footer__hits');
+    im.addEventListener('load', () => { if (box) box.hidden = false; }, { once: true });
+    im.src = im.dataset.hits;
+  });
 
   /* smooth scrolling starts once the page has loaded, as before, also when its script arrives later than that */
   const startLenis = () => { if (document.readyState === 'complete') initLenis(); else addEventListener('load', initLenis, { once: true }); };

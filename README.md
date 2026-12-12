@@ -18,7 +18,7 @@ show every part without motion, for example for a screenshot.
 A white page set like a printed paper: a centred title page (logos, the title in two lines, the authors with
 their marks), a mosaic of four robot runs, then Abstract, Real-Robot Experiments, Data Engine, Method and BibTeX.
 The videos come before the method. The Data Engine stands on a pale band, the other sections on white.
-After Figure 1 stands the video of the paper (2 min 15 s, with music) in a dark console, as wide as the window
+After Figure 1 stands the video of the paper (2 min 10 s, with music; the cut without the title card) in a dark console, as wide as the window
 allows while the whole picture fits under the navigation; its chapters are listed under it.
 
 - `docs/index.html`: all text. The success counts appear under the clips, in `CHARTS` at the top of the chart code
@@ -38,6 +38,9 @@ allows while the whole picture fits under the navigation; its chapters are liste
   `docs/index.html`. The navigation refers to it, and no font file is served for it.
 - From the jsDelivr CDN, pinned by version and by an integrity hash: KaTeX 0.16.10 (equations) and Lenis 1.1.13
   (damped scrolling). Both load beside the page and nothing waits for them; without them the page shows the equations as plain text and scrolls natively.
+- Visits: a small grey mark at the right under the footer shows the visits of today and in total, counted by
+  hits.sh under the key `jingliangli.com/DaP` (history: <https://hits.sh/jingliangli.com/DaP/>). The script asks for
+  the mark when the page loads, on the live site only; `?nocount` or `?static` in the address keeps a visit out.
 - Phones: the last block of `site.css` (up to 700px) sets the title page, the tiles, the success rates as rows and
   the enlarged figure that is moved sideways; wider windows do not see it. Every clip is silent and starts by
   itself. Where a browser asks for a touch first (an iPhone in Low Power Mode, some in-app browsers), the clip shows
