@@ -60,7 +60,7 @@ allows while the whole picture fits under the navigation; its chapters are liste
 | The name DaP | outlines of Playfair Display Bold (SIL Open Font License) |
 | `docs/assets/img/sharpa.svg`, `marslab.png` | the logos of the two affiliations |
 | `docs/assets/video/` | cut by `tools/encode.sh` (the crop, the range and the speed of every clip are in its table) |
-| `docs/assets/video/film-1080p.mp4`, `film-720p.mp4` | the video of the paper, made outside this repository and encoded for the page (H.264, about 2.4 and 0.9 Mbit/s) |
+| `docs/assets/video/film-1080p.mp4`, `film-720p.mp4` | the video of the paper, made outside this repository and encoded for the page (H.264, about 2.7 and 1.0 Mbit/s) |
 | `docs/assets/poster/film.jpg`, `film-2x.jpg` | a frame of its opening shot, at 1920 and 3840 px |
 | `docs/assets/paper/DaP.pdf` | the paper as submitted to arXiv on 2026-12-09 (10 pages), kept for links that already point to it |
 | "Paper" buttons, BibTeX | arXiv:2612.14378; the buttons open the PDF, https://arxiv.org/pdf/2612.14378 (abstract page: https://arxiv.org/abs/2612.14378) |
