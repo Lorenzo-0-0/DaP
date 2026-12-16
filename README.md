@@ -65,7 +65,8 @@ allows while the whole picture fits under the navigation; its chapters are liste
 | `docs/assets/paper/DaP.pdf` | the paper as submitted to arXiv on 2026-12-09 (10 pages), kept for links that already point to it |
 | "Paper" buttons, BibTeX | arXiv:2612.14378; the buttons open the PDF, https://arxiv.org/pdf/2612.14378 (abstract page: https://arxiv.org/abs/2612.14378) |
 
-Every robot clip is one continuous take at a constant speed, which the badge on the clip states. The clips of the
+Every robot clip is one continuous take at a constant speed, which the badge on the clip states; in the video of the
+paper the speed varies. The clips of the
 dataset play at real speed. Two cameras recorded the runs. The clips show the close view, except the salt task
 in Real-Robot Experiments, which shows the view of the second camera with the robot's head in the picture. The two
 demonstrations of "Unscrew bottle cap" are cut upright around the hands and stand side by side in one tile.

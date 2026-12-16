@@ -40,7 +40,8 @@ F=30000/1001
 typeset -A JOB
 # --- robot runs (third-person camera)
 JOB[salt]='enc salt "$REP/真机_舀盐倒水擦勺子_1124.mp4" 0 201.24 1630:917:200:103 1600x900 8 25 24 7.2'
-JOB[pick-place]='enc pick-place "$REP/真机_苹果和方块_1125.mp4" 0 114.54 1620:1080:80:0 1200x800 5 $F 26 9.2'
+#     the second half of the take: the block goes into the box, from one rest pose of the hands to the next
+JOB[pick-place]='enc pick-place "$REP/真机_苹果和方块_1125.mp4" 79.5 32.2 1620:1080:80:0 1200x800 4 $F 24 4.2'
 # --- cap unscrewing on the three bottles
 JOB[bottle-1]='enc bottle-1 "$REP/真机_拧瓶盖_蓝白瓶_1125.mp4" 0 410.34 1200:900:250:180 960x720 16 $F 24 6.0'
 JOB[bottle-2]='enc bottle-2 "$REP/真机_拧瓶盖_绿玻璃瓶_1125.mp4" 0 168.80 1320:990:170:90 960x720 8 $F 24 15.0'
